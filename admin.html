@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+    <title>ADMIN PANEL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+    <style>
+        :root {
+            --bg-color: #0b0a12;
+            --card-bg: rgba(20, 18, 31, 0.7);
+            --card-border: rgba(0, 240, 255, 0.1);
+            --neon-pink: #ff007f;
+            --neon-purple: #bc13fe;
+            --neon-cyan: #00f0ff;
+            --text-main: #ffffff;
+            --text-muted: #8a8f9e;
+            --success: #00ff66;
+            --speed: #ff2a5f;
+            --warning: #ffaa00;
+            --brand-red: #e61a1a;
+            --input-bg: #1c1a27;
+            --error: #ff2a5f;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+        
+        .hidden { display: none !important; }
+
+        /* -----------------------------------------
+           ULTRA FAST FULLSCREEN SPEED LOADER
+        ------------------------------------------- */
+        #loader { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #06050a; z-index: 10005; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            transition: opacity 0.2s ease-out;
+        }
+        .speed-spinner-box {
+            position: relative; width: 80px; height: 80px;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .spinner-outer { 
+            width: 100%; height: 100%; 
+            border: 4px solid rgba(0, 240, 255, 0.05); 
+            border-top-color: var(--neon-cyan); 
+            border-bottom-color: var(--neon-purple);
+            border-radius: 50%; 
+            animation: super-spin 0.6s linear infinite; 
+        }
+        .spinner-inner {
+            position: absolute; width: 50px; height: 50px;
+            border: 3px solid rgba(255, 0, 127, 0.05);
+            border-left-color: var(--neon-pink);
+            border-radius: 50%;
+            animation: super-spin-reverse 0.4s linear infinite;
+        }
+        .loader-text {
+            margin-top: 20px; font-size: 13px; font-weight: 700;
+            color: #ffffff; letter-spacing: 2px; text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+            animation: pulse-text 1s ease-in-out infinite alternate;
+        }
+        @keyframes super-spin { 100% { transform: rotate(360deg); } }
+        @keyframes super-spin-reverse { 100% { transform: rotate(-360deg); } }
+        @keyframes pulse-text { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* -----------------------------------------
+           PREMIUM LOGIN SCREEN
+        ------------------------------------------- */
+        .login-wrapper {
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; width: 100vw; background: #07060b; padding: 20px;
+        }
+        .login-card {
+            background: #111019; width: 100%; max-width: 420px;
+            border-radius: 28px; padding: 35px 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.03); text-align: center;
+        }
+        .login-icon-circle {
+            width: 85px; height: 85px; background: var(--brand-red); border-radius: 50%;
+            display: inline-flex; justify-content: center; align-items: center;
+            font-size: 38px; color: white; box-shadow: 0 0 25px rgba(230,26,26,0.4);
+            margin-bottom: 25px; transform: rotate(-45deg);
+        }
+        .login-card h1 { font-size: 28px; font-weight: 700; color: white; margin-bottom: 8px; }
+        .login-card p { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; }
+        
+        .auth-group { text-align: left; margin-bottom: 20px; }
+        .auth-group label { display: block; font-size: 13px; color: #b3b3b3; margin-bottom: 8px; font-weight: 500; }
+        .auth-group label i { margin-right: 6px; color: var(--brand-red); }
+        
+        .auth-input-container { position: relative; width: 100%; }
+        .auth-input-container i.field-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--brand-red); font-size: 16px; }
+        .auth-input-container i.toggle-eye { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); cursor: pointer; }
+        
+        .auth-input {
+            width: 100%; height: 54px; background: var(--input-bg);
+            border: 1px solid rgba(255,255,255,0.05); border-radius: 14px;
+            color: white; padding: 0 45px; font-size: 14px; outline: none; transition: 0.3s;
+        }
+        .auth-input.focused-red { border-color: var(--brand-red); box-shadow: 0 0 10px rgba(230,26,26,0.1); }
+        
+        .btn-signin {
+            width: 100%; height: 54px; background: linear-gradient(90deg, #cc1414, #ff2a2a);
+            color: white; border: none; border-radius: 14px; font-size: 16px; font-weight: 600;
+            cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px;
+            margin-top: 25px; box-shadow: 0 6px 20px rgba(230,26,26,0.3); transition: 0.3s;
+        }
+        
+        .support-box { margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.03); }
+        .support-title { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .support-title i { color: var(--brand-red); }
+        .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .social-btn { height: 42px; border-radius: 20px; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; text-decoration: none; color: white; }
+        .social-btn.wa { background: #128c7e; }
+        .social-btn.tg { background: #0088cc; }
+
+        /* -----------------------------------------
+           MAIN WORKSPACE STYLES
+        ------------------------------------------- */
+        .glass {
+            background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border); border-radius: 16px; padding: 25px; margin-bottom: 25px;
+        }
+
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%; height: 70px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; z-index: 999; border-bottom: 1px solid rgba(255,255,255,0.05); background: #0b0a12;
+        }
+        .nav-left { display: flex; align-items: center; gap: 15px; }
+        .menu-btn { background: none; border: none; color: white; font-size: 15px; cursor: pointer; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+        .menu-btn i { font-size: 15px; }
+        .logo { font-weight: 800; font-size: 20px; letter-spacing: 1px; }
+        .logo span { color: var(--neon-cyan); }
+
+        .sidebar {
+            position: fixed; top: 0; left: -256px; width: 256px; height: 100vh; height: 100dvh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding-bottom: 60px !important;
+            background: #110f1a; z-index: 1001; transition: 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex; flex-direction: column; padding: 20px 14px; box-shadow: 10px 0 40px rgba(0,0,0,0.6);
+        }
+        .sidebar.active { left: 0; }
+        .sidebar-header-box { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; position: relative; padding-right: 22px; }
+        .sidebar-logo-icon-bg { flex-shrink: 0; width: 34px; height: 34px; background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple)); border-radius: 10px; display: flex; justify-content: center; align-items: center; color: white; font-size: 14px; }
+        .sidebar-header-text { display: flex; flex-direction: column; }
+        .sidebar-header-title { font-weight: 700; font-size: 13px; line-height: 1.25; color: #ffffff; }
+        .sidebar-header-subtitle { font-size: 8px; font-weight: 700; color: var(--neon-cyan); text-transform: uppercase; margin-top: 1px; }
+        .sidebar-close { position: absolute; right: 0; top: 6px; background: none; border: none; color: #5f5a75; font-size: 14px; cursor: pointer; }
+
+        .sidebar-menu-cat { font-size: 8px; font-weight: 700; color: #575270; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 8px; margin-left: 6px; }
+        .sidebar-menu-list { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; }
+        .sidebar::-webkit-scrollbar { width: 4px; } .sidebar::-webkit-scrollbar-thumb { background: rgba(0,240,255,.3); border-radius: 4px; }
+        .sidebar-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #928daf; font-size: 12px; font-weight: 500; border-radius: 10px; cursor: pointer; transition: 0.3s; }
+        .sidebar-item i { font-size: 13px; width: 16px; text-align: center; }
+        
+        .sidebar-item.active-menu { background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple)); color: #ffffff; font-weight: 600; }
+        .sidebar-item:hover:not(.active-menu):not(.menu-logout-btn) { background: rgba(255,255,255,0.03); color: #ffffff; }
+        
+        .sidebar-item.menu-logout-btn {
+            margin-top: 10px; background: rgba(255, 42, 95, 0.1);
+            border: 1px solid rgba(255, 42, 95, 0.2); color: var(--error); font-weight: 600;
+        }
+        .sidebar-item.menu-logout-btn i { color: var(--error); }
+        .sidebar-item.menu-logout-btn:hover { background: var(--error); color: white; }
+        .sidebar-item.menu-logout-btn:hover i { color: white; }
+
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: none; backdrop-filter: blur(5px); }
+        .sidebar-overlay.active { display: block; }
+
+        .container { padding: 95px 20px 30px 20px; max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        
+        /* -----------------------------------------
+           DASHBOARD STAT CARDS
+        ------------------------------------------- */
+        .stat-card { 
+            background: #14121f; border-left: 4px solid var(--neon-cyan); border-radius: 12px; 
+            padding: 25px 20px; display: flex; flex-direction: column; gap: 5px;
+            cursor: pointer; transition: all 0.2s ease; user-select: none;
+        }
+        .stat-card.purple { border-left-color: var(--neon-purple); }
+        .stat-card.pink { border-left-color: var(--neon-pink); }
+        
+        .stat-card:active {
+            transform: scale(0.98);
+            background: rgba(0, 240, 255, 0.12) !important;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+        }
+        .stat-card.purple:active {
+            background: rgba(188, 19, 254, 0.12) !important;
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.25);
+        }
+        .stat-card.pink:active {
+            background: rgba(255, 0, 127, 0.12) !important;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.25);
+        }
+
+        .stat-num { font-size: 36px; font-weight: 700; color: #fff; }
+        .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+        .stat-header { display: flex; justify-content: space-between; align-items: center; }
+
+        h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; margin-bottom: 20px; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px; }
+        h2 i { color: var(--neon-cyan); }
+
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+        .input-group input, .custom-select { width: 100%; padding: 0 16px; height: 45px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; color: white; outline: none; font-size: 14px; }
+
+        .btn { width: 100%; height: 45px; border-radius: 10px; border: none; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; display: inline-flex; justify-content: center; align-items: center; gap: 8px; font-size: 14px; }
+        .btn-cyan { background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple)); color: white; }
+        .btn-pink { background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple)); color: white; }
+
+        .table-wrapper { overflow-x: auto; margin-top: 15px; background: rgba(0,0,0,0.2); border-radius: 10px; padding: 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 950px; }
+        th { padding: 12px; color: var(--neon-cyan); text-transform: uppercase; font-size: 11px; border-bottom: 2px solid rgba(255,255,255,0.05); }
+        td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.02); vertical-align: middle; }
+        
+        .table-input { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 10px; border-radius: 6px; outline: none; width: 100%; }
+        .ro-text { color: var(--text-muted); font-weight: 500; font-size: 13px; }
+        .badge-bal { color: var(--success); font-weight: 700; font-size: 14px; display: block; }
+
+        .balance-control-box { display: flex; gap: 5px; align-items: center; max-width: 120px; }
+        .balance-control-box input { height: 32px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color: #00ff66; text-align: center; width: 100%; }
+
+        .action-btn { border: none; padding: 6px 12px; font-size: 11px; font-weight: 700; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+        .action-btn.add { background: var(--success); color: black; }
+        .action-btn.edit { background: var(--warning); color: black; }
+        .action-btn.ban { background: #ff7700; color: white; }
+        .action-btn.unban { background: #00e1ff; color: black; }
+        .action-btn.delete { background: var(--error); color: white; }
+        .action-btn.toggle-on { background: #00ff66; color: black; }
+        .action-btn.toggle-off { background: #575270; color: white; }
+
+        #toast-container { position: fixed; top: 25px; right: 25px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { padding: 14px 20px; border-radius: 12px; color: white; font-weight: 600; font-size: 13px; background: #14121f; border-left: 4px solid var(--neon-cyan); display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .toast.error { border-left-color: var(--error); }
+
+        /* ===== AUTO PAYMENT SETTINGS ===== */
+        .ap-head { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+        .ap-head .ic { width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,#ff00e5,#a1009a); display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; box-shadow:0 6px 20px rgba(255,0,229,.35); }
+        .ap-head h2 { margin:0 !important; }
+        .ap-desc { font-size:12px; color:var(--text-muted); margin-bottom:18px; line-height:1.5; }
+        .ap-switch-row { display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:13px; font-weight:600; }
+        .ap-switch { position:relative; width:48px; height:26px; }
+        .ap-switch input { opacity:0; width:0; height:0; }
+        .ap-slider { position:absolute; inset:0; background:#3a3650; border-radius:26px; cursor:pointer; transition:.25s; }
+        .ap-slider:before { content:""; position:absolute; height:20px; width:20px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.25s; }
+        .ap-switch input:checked + .ap-slider { background:linear-gradient(90deg,#ff00e5,#a1009a); }
+        .ap-switch input:checked + .ap-slider:before { transform:translateX(22px); }
+        .ap-row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        .ap-keywrap { position:relative; }
+        .ap-keywrap button { position:absolute; right:6px; top:5px; height:35px; width:38px; background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:14px; }
+        .ap-log { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:12px; }
+        .ap-log:last-child { border-bottom:none; }
+        .ap-log small { display:block; color:var(--text-muted); font-size:10.5px; margin-top:2px; }
+        .ap-pill { font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; }
+        .ap-pill.success { background:rgba(0,255,102,.12); color:#00ff66; }
+        .ap-pill.pending { background:rgba(255,170,0,.12); color:#ffaa00; }
+        .ap-pill.expired, .ap-pill.cancelled { background:rgba(255,42,95,.12); color:#ff2a5f; }
+
+        .file-input { color: var(--text-muted); font-size: 12px; width: 100%; }
+        .img-preview { width: 100%; max-width: 260px; border-radius: 12px; margin-top: 8px; }
+        .tag-box { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag-chk { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.12); font-size: 12px; font-weight: 600; color: #ddd; cursor: pointer; background: rgba(0,0,0,0.3); user-select: none; }
+        .tag-chk input { accent-color: var(--neon-purple); }
+        .plan-box { display: flex; flex-direction: column; gap: 8px; }
+        .plan-row { display: grid; grid-template-columns: 1fr 96px 96px 40px; gap: 8px; }
+        .plan-row input, .ec-input { height: 42px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); color: #fff; padding: 0 12px; outline: none; min-width: 0; width: 100%; font-size: 13px; }
+        .pl-del { background: var(--error); color: #fff; border: none; border-radius: 10px; cursor: pointer; }
+        .plan-head { display: grid; grid-template-columns: 1fr 96px 96px 40px; gap: 8px; padding: 0 2px; font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--text-muted); }
+        .plan-head span:nth-child(2) { color: var(--neon-cyan); }
+        .plan-head span:nth-child(3) { color: var(--neon-purple); }
+        .plan-hint { font-size: 11px; color: var(--text-muted); margin: 4px 0 8px; line-height: 1.5; }
+        .plan-hint b { color: #fff; }
+        .plan-row .pl-rprice { border-color: rgba(188,19,254,.25); }
+        .plan-row .pl-price { border-color: rgba(0,240,255,.25); }
+        @media (max-width: 520px) {
+            .plan-head { grid-template-columns: 1fr 1fr 40px; }
+            .plan-head span:first-child { grid-column: 1 / 3; }
+            .plan-row { grid-template-columns: 1fr 1fr 40px; }
+            .plan-row .pl-days { grid-column: 1 / 3; grid-row: 1; }
+            .plan-row .pl-del { grid-column: 3; grid-row: 1; height: 42px; }
+            .plan-row .pl-price { grid-column: 1; grid-row: 2; }
+            .plan-row .pl-rprice { grid-column: 2; grid-row: 2; }
+        }
+        .pl-add { background: transparent; border: 1px dashed var(--neon-cyan); color: var(--neon-cyan); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 12px; align-self: flex-start; }
+        .edit-card { border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-bottom: 14px; background: rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 10px; }
+        .ec-head { display: flex; gap: 12px; align-items: center; }
+        .ec-thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; background: #000; }
+        .ec-title { font-weight: 700; text-transform: uppercase; font-size: 14px; }
+        .ec-actions { display: flex; gap: 10px; margin-top: 6px; }
+        .btn-save-sm, .btn-del-sm { flex: 1; height: 42px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        .btn-save-sm { background: var(--neon-cyan); color: #000; }
+        .btn-del-sm { background: var(--error); color: #fff; }
+        .fl { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+        .empty-note { color: var(--text-muted); font-size: 12px; }
+    
+        .add-hero { display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, rgba(0,240,255,0.12), rgba(188,19,254,0.14)); border: 1px solid rgba(0,240,255,0.2); }
+        .add-hero-ic { width: 52px; height: 52px; min-width: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple)); color: #fff; font-size: 22px; box-shadow: 0 0 20px rgba(188,19,254,0.4); }
+        .add-hero-t { font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+        .add-hero-s { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+        .add-card { padding: 20px; }
+        .step-h { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #e6e3f5; margin: 20px 0 10px; }
+        .step-n { width: 24px; height: 24px; border-radius: 8px; background: rgba(0,240,255,0.15); color: var(--neon-cyan); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; border: 1px solid rgba(0,240,255,0.3); }
+        .drop-zone { position: relative; display: flex; align-items: center; justify-content: center; min-height: 170px; border: 2px dashed rgba(0,240,255,0.35); border-radius: 16px; background: rgba(0,0,0,0.3); cursor: pointer; overflow: hidden; transition: 0.2s; text-align: center; }
+        .drop-zone:hover, .drop-zone.over { border-color: var(--neon-purple); background: rgba(188,19,254,0.08); }
+        #drop-empty { display: flex; flex-direction: column; gap: 6px; align-items: center; color: var(--text-muted); padding: 20px; }
+        #drop-empty i { font-size: 30px; color: var(--neon-cyan); margin-bottom: 4px; }
+        #drop-empty b { color: #fff; font-size: 14px; }
+        #drop-empty small { font-size: 11px; }
+        .drop-img { width: 100%; max-height: 260px; object-fit: contain; display: block; padding: 8px; }
+        .photo-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+        .mini-btn { border: none; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+        .mini-btn.danger { background: rgba(255,42,95,0.15); color: var(--error); border: 1px solid rgba(255,42,95,0.4); }
+        .tag-chk { transition: 0.2s; }
+        .tag-chk:has(input:checked) { border-color: var(--neon-purple); background: rgba(188,19,254,0.18); color: #fff; box-shadow: 0 0 10px rgba(188,19,254,0.25); }
+        .preview-card { margin-top: 22px; border-radius: 18px; padding: 16px; background: #14121f; border: 1px solid rgba(188,19,254,0.35); box-shadow: 0 0 24px rgba(188,19,254,0.15); }
+        .pv-label { font-size: 10px; letter-spacing: 1.5px; color: var(--neon-cyan); font-weight: 700; margin-bottom: 8px; }
+        .pv-name { font-weight: 800; text-transform: uppercase; font-size: 16px; word-break: break-word; }
+        .pv-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; min-height: 24px; align-items: center; }
+        .pv-tag { font-size: 11px; font-weight: 700; color: #b3adff; border: 1px solid rgba(109,92,255,0.6); background: rgba(109,92,255,0.1); border-radius: 12px; padding: 4px 10px; display: inline-flex; gap: 6px; align-items: center; text-transform: uppercase; }
+        .pv-img-wrap { width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; background: #0b0a12; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .pv-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+        .pv-ph { color: #6d5cff; font-size: 30px; }
+        .pv-hint { font-size: 11px; color: var(--text-muted); }
+        .pv-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+        .pv-meta b { color: #fff; }
+        .premium-btn { height: 52px; margin-top: 20px; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple)); box-shadow: 0 0 18px rgba(0,240,255,0.25); font-size: 14px; letter-spacing: 1px; color: #fff; }
+        .count-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; padding: 0 8px; border-radius: 11px; background: rgba(0,240,255,0.15); color: var(--neon-cyan); font-size: 12px; margin-left: 6px; }
+        .plan-row input { height: 44px; }
+        
+        /* ===== KEYS STOCK PREMIUM UI ===== */
+        .ks-hero { display:flex; align-items:center; gap:16px; padding:22px; flex-wrap:wrap; }
+        .ks-hero-ic { width:56px; height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:22px; color:#fff; background:linear-gradient(135deg,var(--neon-cyan),var(--neon-purple)); box-shadow:0 0 24px rgba(0,240,255,.35); }
+        .ks-hero-t { font-size:18px; font-weight:800; letter-spacing:.3px; }
+        .ks-hero-s { font-size:12px; color:var(--text-muted); margin-top:4px; max-width:520px; }
+        .ks-hero-total { margin-left:auto; text-align:right; }
+        .ks-hero-total span { display:block; font-size:32px; font-weight:800; color:var(--neon-cyan); text-shadow:0 0 16px rgba(0,240,255,.5); line-height:1.1; }
+        .ks-hero-total small { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); }
+        .ks-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; }
+        .ks-sec-t { font-size:14px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+        .ks-sec-t i { color:var(--neon-pink); }
+        .ks-lbl { display:flex; justify-content:space-between; align-items:center; font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted); margin:16px 0 8px; font-weight:600; }
+        #ks-count-live { color:var(--neon-cyan); font-weight:700; text-transform:none; letter-spacing:0; }
+        .ks-sel, .ks-ta { width:100%; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.08); border-radius:12px; color:#fff; padding:12px 14px; font-size:14px; outline:none; font-family:inherit; transition:border-color .2s, box-shadow .2s; }
+        .ks-sel:focus, .ks-ta:focus { border-color:var(--neon-cyan); box-shadow:0 0 0 3px rgba(0,240,255,.12); }
+        .ks-sel option { background:#14121f; }
+        .ks-ta { resize:vertical; font-family:Consolas,'Courier New',monospace; font-size:13px; line-height:1.6; }
+        .ks-btn { width:100%; margin-top:18px; height:50px; border:none; border-radius:14px; color:#fff; font-weight:700; font-size:14px; letter-spacing:.4px; cursor:pointer; background:linear-gradient(90deg,var(--neon-cyan),var(--neon-purple)); box-shadow:0 0 20px rgba(0,240,255,.25); transition:transform .15s, filter .2s; }
+        .ks-btn:hover { filter:brightness(1.1); }
+        .ks-btn:active { transform:scale(.98); }
+        .ks-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border-radius:14px; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.06); margin-bottom:10px; flex-wrap:wrap; transition:border-color .2s; }
+        .ks-row:hover { border-color:rgba(0,240,255,.25); }
+        .ks-row-name { font-weight:600; font-size:14px; }
+        .ks-row-plan { font-size:11px; color:var(--text-muted); margin-top:3px; }
+        .ks-row-right { display:flex; align-items:center; gap:10px; }
+        .ks-badge { font-size:11px; font-weight:700; padding:5px 11px; border-radius:20px; white-space:nowrap; }
+        .ks-badge.ok { background:rgba(0,255,102,.12); color:#00ff66; border:1px solid rgba(0,255,102,.3); }
+        .ks-badge.empty { background:rgba(255,0,127,.12); color:#ff3d8b; border:1px solid rgba(255,0,127,.3); }
+        .ks-clear { height:32px; padding:0 12px; border:none; border-radius:9px; background:rgba(255,60,90,.15); color:#ff5a7a; font-weight:600; font-size:12px; cursor:pointer; transition:all .2s; }
+        .ks-clear:hover { background:#ff3d5a; color:#fff; }
+        .ks-none { color:var(--text-muted); font-size:13px; text-align:center; padding:30px 10px; }
+    
+        /* ===== MAINTENANCE ADMIN UI ===== */
+        .mt-pill { margin-left:auto; display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:20px; font-size:12px; letter-spacing:1px; }
+        .mt-pill span { width:8px; height:8px; border-radius:50%; }
+        .mt-pill b { font-weight:800; }
+        .mt-pill.live { background:rgba(0,255,102,.1); border:1px solid rgba(0,255,102,.35); color:#00ff66; }
+        .mt-pill.live span { background:#00ff66; box-shadow:0 0 10px #00ff66; }
+        .mt-pill.down { background:rgba(255,61,139,.1); border:1px solid rgba(255,61,139,.4); color:#ff3d8b; }
+        .mt-pill.down span { background:#ff3d8b; box-shadow:0 0 10px #ff3d8b; animation:mtBlink 1.2s infinite; }
+        @keyframes mtBlink { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+        .mt-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; border-radius:14px; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.06); }
+        .mt-row-t { font-weight:700; font-size:14px; }
+        .mt-row-s { font-size:12px; color:var(--text-muted); margin-top:3px; }
+        .mt-sub { font-size:12px; color:var(--text-muted); margin-bottom:14px; line-height:1.5; }
+
+        /* ===== ORDERS / DEPOSITS / BALANCE PREMIUM UI ===== */
+        .tx-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:18px; }
+        .tx-stat { position:relative; overflow:hidden; padding:16px 18px; border-radius:16px; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.07); }
+        .tx-stat::after { content:""; position:absolute; right:-28px; top:-28px; width:90px; height:90px; border-radius:50%; background:var(--glow,#00f0ff); opacity:.14; filter:blur(12px); }
+        .tx-stat-l { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); }
+        .tx-stat-v { font-size:24px; font-weight:800; margin-top:6px; }
+        .tx-toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+        .tx-search, .tx-select { height:42px; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.08); border-radius:12px; color:#fff; padding:0 14px; font-size:13px; outline:none; font-family:inherit; }
+        .tx-search { flex:1; min-width:200px; }
+        .tx-select option { background:#14121f; }
+        .tx-search:focus, .tx-select:focus { border-color:var(--neon-cyan); box-shadow:0 0 0 3px rgba(0,240,255,.12); }
+        .tx-chip { height:40px; padding:0 16px; border-radius:12px; border:1px solid rgba(255,255,255,.1); background:rgba(0,0,0,.25); color:var(--text-muted); cursor:pointer; font-weight:600; font-size:12px; font-family:inherit; transition:all .2s; }
+        .tx-chip.active { color:#fff; border-color:var(--neon-cyan); background:rgba(0,240,255,.08); box-shadow:0 0 14px rgba(0,240,255,.2); }
+        .tx-list { display:flex; flex-direction:column; gap:10px; max-height:640px; overflow-y:auto; padding-right:4px; }
+        .tx-item { display:grid; grid-template-columns:4px 1fr auto; gap:14px; align-items:center; padding:14px 16px; border-radius:14px; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.06); transition:border-color .2s; }
+        .tx-item:hover { border-color:rgba(0,240,255,.25); }
+        .tx-accent { width:4px; height:100%; min-height:46px; border-radius:4px; background:linear-gradient(180deg,var(--neon-cyan),var(--neon-purple)); }
+        .tx-accent.in { background:linear-gradient(180deg,#00ff66,#00b347); }
+        .tx-accent.out { background:linear-gradient(180deg,#ff3d8b,#ff7a3d); }
+        .tx-main-t { font-weight:700; font-size:14px; }
+        .tx-main-s { font-size:11px; color:var(--text-muted); margin-top:4px; display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+        .tx-main-s i { margin-right:4px; opacity:.8; }
+        .tx-kind { font-size:10px; font-weight:700; padding:3px 8px; border-radius:12px; text-transform:uppercase; letter-spacing:.6px; }
+        .tx-kind.gateway { background:rgba(0,240,255,.1); color:#00f0ff; border:1px solid rgba(0,240,255,.3); }
+        .tx-kind.admin { background:rgba(0,255,102,.1); color:#00ff66; border:1px solid rgba(0,255,102,.3); }
+        .tx-kind.removed { background:rgba(255,61,139,.1); color:#ff3d8b; border:1px solid rgba(255,61,139,.35); }
+        .tx-key { font-family:Consolas,'Courier New',monospace; font-size:12px; color:#7ff; background:rgba(0,240,255,.07); border:1px dashed rgba(0,240,255,.25); padding:5px 8px; border-radius:8px; word-break:break-all; margin-top:8px; display:inline-flex; align-items:center; gap:6px; }
+        .tx-copy { background:none; border:none; color:var(--neon-cyan); cursor:pointer; padding:0 2px; font-size:13px; }
+        .tx-copy:hover { color:#fff; }
+        .tx-amt { font-weight:800; font-size:17px; text-align:right; white-space:nowrap; }
+        .tx-amt.in { color:#00ff66; text-shadow:0 0 10px rgba(0,255,102,.3); }
+        .tx-amt.out { color:#ff3d8b; text-shadow:0 0 10px rgba(255,61,139,.3); }
+        .tx-empty { text-align:center; color:var(--text-muted); padding:44px 10px; font-size:13px; }
+        .action-btn.remove { background:var(--error); color:#fff; }
+        .bal-wrap { display:flex; flex-direction:column; gap:8px; min-width:200px; }
+        .bal-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        .bal-input-row { display:flex; gap:6px; align-items:center; }
+        .bal-input-row input { flex:1; min-width:70px; height:32px; background:rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.15); border-radius:8px; color:#00ff66; text-align:center; font-family:inherit; outline:none; }
+        .bal-input-row input:focus { border-color:var(--neon-cyan); }
+        .bal-input-row .action-btn { height:32px; justify-content:center; padding:0 10px; }
+        .action-btn.add { background:var(--success); color:#000; }
+
+        /* ===== QUICK ACTIONS ===== */
+        .qa-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-top:16px; }
+        .qa-btn { display:flex; align-items:center; gap:14px; padding:18px; border-radius:16px; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.08); color:#fff; cursor:pointer; text-align:left; font-family:inherit; transition:transform .2s, border-color .2s, box-shadow .2s; }
+        .qa-btn:hover { transform:translateY(-3px); border-color:var(--c); box-shadow:0 10px 28px rgba(0,0,0,.4), 0 0 22px color-mix(in srgb, var(--c) 35%, transparent); }
+        .qa-ic { flex-shrink:0; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:18px; color:#fff; background:var(--c); box-shadow:0 0 18px color-mix(in srgb, var(--c) 45%, transparent); }
+        .qa-t { display:block; font-weight:700; font-size:14px; }
+        .qa-s { display:block; font-size:11px; color:var(--text-muted); margin-top:3px; }
+
+        /* ===== EDIT PRODUCT PREMIUM ===== */
+        #view-EditProduct .edit-card { background:rgba(0,0,0,.28); transition:border-color .2s, box-shadow .2s; }
+        #view-EditProduct .edit-card:hover { border-color:rgba(188,19,254,.45); box-shadow:0 0 22px rgba(188,19,254,.12); }
+        #view-EditProduct .ec-head { display:flex; align-items:center; gap:12px; }
+        #view-EditProduct .ec-thumb { width:52px; height:52px; border-radius:12px; object-fit:cover; background:#1a1730; border:1px solid rgba(255,255,255,.08); }
+        #view-EditProduct .ec-title { font-weight:800; font-size:16px; }
+        #view-EditProduct .fl { font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted); font-weight:600; }
+</style>
+<style id="rb-pack">
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes rbSpin{to{--ang:360deg}}@keyframes rbText{to{background-position:300% 0}}@keyframes rbOrb{to{transform:rotate(360deg)}}@keyframes rbRip{from{transform:scale(0);opacity:.7}to{transform:scale(1);opacity:0}}@keyframes rbPop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+:root{--rb:conic-gradient(from var(--ang),#ff0050,#ff9500,#ffee00,#00ff66,#00f0ff,#7a5cff,#ff00d4,#ff0050)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;background:linear-gradient(90deg,#ff0050,#ff9500,#ffee00,#00ff66,#00f0ff,#7a5cff,#ff00d4,#ff0050);background-size:300% 100%;animation:rbText 4s linear infinite}
+body::after{content:"";position:fixed;width:70vmax;height:70vmax;left:-20vmax;top:-20vmax;background:var(--rb);filter:blur(110px);opacity:.10;z-index:0;pointer-events:none;animation:rbOrb 25s linear infinite}
+.glass,[class*="card"]:not(i),.qa-btn,.sidebar-item.active-menu{position:relative}
+.glass::after,[class*="card"]:not(i)::after,.qa-btn::after,.sidebar-item.active-menu::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--rb);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rbSpin 4s linear infinite;pointer-events:none}
+h1,h2,.rb-t{background:linear-gradient(90deg,#ff0050,#ff9500,#ffee00,#00ff66,#00f0ff,#7a5cff,#ff00d4,#ff0050);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rbText 5s linear infinite}
+.btn,.rb-btn{background:linear-gradient(90deg,#ff0050,#ff9500,#ffee00,#00ff66,#00f0ff,#7a5cff,#ff00d4,#ff0050)!important;background-size:300% 100%!important;animation:rbText 6s linear infinite;color:#fff!important;text-shadow:0 1px 3px #000a;border:0!important;cursor:pointer;border-radius:10px;padding:11px 16px;font-weight:700}
+input,select,textarea{transition:box-shadow .3s}input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px #00f0ff,0 0 18px #bc13fe}
+.tab-view-section:not(.hidden){animation:rbPop .4s ease}
+.rb-rip{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;z-index:99998;animation:rbRip .7s ease-out forwards}
+.rb-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;margin:8px 0;border-radius:12px;background:#ffffff0d}.rb-row b{flex:1;min-width:120px}.rb-sm{padding:6px 10px;font-size:12px}
+.rb-tg{position:fixed;right:16px;bottom:18px;width:52px;height:52px;border-radius:50%;z-index:9999;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;background:#2aabee;box-shadow:0 0 22px #2aabee;text-decoration:none}
+.rb-sec input,.rb-sec select,.rb-sec textarea{width:100%;padding:11px;margin:5px 0 10px;border-radius:10px;border:1px solid #ffffff22;background:#1c1a27;color:#fff}
+</style><style id="pay-pack">
+@keyframes dmGlow{0%,100%{box-shadow:0 0 12px #00f0ff88}50%{box-shadow:0 0 34px #ff00d4cc}}@keyframes dmFall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}@keyframes dmFlash{0%{color:#00ff66;text-shadow:0 0 18px #00ff66}100%{}}@keyframes dmPulse{50%{transform:scale(1.04)}}
+#gp-qrbox,#ap-modal canvas,#ap-modal img{animation:dmGlow 2.4s ease-in-out infinite;border-radius:14px}
+#dpb-gpay{background:linear-gradient(90deg,#4285f4,#34a853,#fbbc05,#ea4335)!important;background-size:300% 100%;animation:rbText 5s linear infinite;color:#fff!important}
+.dm-conf{position:fixed;top:-20px;width:10px;height:14px;z-index:999999;pointer-events:none;animation:dmFall linear forwards}
+.dm-flash{animation:dmFlash 1.6s ease-out}.dm-pulse{animation:dmPulse 1.6s infinite}
+.dm-chk{width:100%;margin-top:10px}.rb-badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;background:#ffffff18}
+</style><style id="jm-fix">
+.sidebar{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#3a3556 transparent}
+.sidebar-menu-list{flex:1 0 auto!important}
+.sidebar-logout-container{padding-bottom:28px}
+.plan-row,.plan-head{grid-template-columns:1fr 84px 84px 120px 40px}
+.plan-head span:nth-child(4){color:#ffd27a}
+.plan-row .pl-pid{border-color:rgba(255,210,122,.35)}
+@media (max-width:520px){
+  .plan-head{display:none}
+  .plan-row{grid-template-columns:1fr 1fr 40px}
+  .plan-row .pl-days{grid-column:1/3;grid-row:1}
+  .plan-row .pl-del{grid-column:3;grid-row:1}
+  .plan-row .pl-price{grid-column:1;grid-row:2}
+  .plan-row .pl-rprice{grid-column:2;grid-row:2}
+  .plan-row .pl-pid{grid-column:1/4;grid-row:3}
+}
+.mk-box{margin:8px 0 12px;padding:12px;border-radius:12px;border:1px dashed rgba(255,210,122,.5);background:rgba(255,210,122,.05)}
+.an-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff18}
+.an-row div{flex:1;min-width:0;word-break:break-word;font-size:13px}.an-row small{display:block;color:#9a9ab5;margin-top:3px}
+
+</style>
+</head>
+<body>
+<script>
+// Safe JSON: khali ya galat jawab par "Unexpected end of JSON input" nahi, saaf message milega
+window.dmJson = async function (res) {
+  let t = '';
+  try { t = await res.text(); } catch (e) { throw new Error('Server se jawab padh nahi paye. Internet / server check karo.'); }
+  if (!t.trim()) throw new Error('Server ne khali jawab diya (HTTP ' + res.status + '). Admin se bolo: API website URL aur server check kare.');
+  try { return JSON.parse(t); } catch (e) {
+    if (/^\s*</.test(t)) throw new Error('API website galat hai ya server band hai (HTTP ' + res.status + '). Admin ko batao.');
+    throw new Error('Server ka jawab samajh nahi aaya (HTTP ' + res.status + ').');
+  }
+};
+
+</script>
+
+<div id="loader">
+    <div class="speed-spinner-box">
+        <div class="spinner-outer"></div>
+        <div class="spinner-inner"></div>
+    </div>
+    <div class="loader-text" id="loader-status-text">CONNECTING ENGINE...</div>
+</div>
+
+<div id="toast-container"></div>
+
+<div class="login-wrapper" id="block-auth-screen">
+    <div class="login-card">
+        <div class="login-icon-circle"><i class="fas fa-envelope"></i></div>
+        <h1>Welcome Back! 👋</h1>
+        <p>Login via Firebase Gmail & Password</p>
+        
+        <div class="auth-group">
+            <label><i class="fas fa-envelope"></i> Gmail Address</label>
+            <div class="auth-input-container">
+                <i class="fas fa-envelope field-icon"></i>
+                <input type="email" class="auth-input focused-red" id="txt-login-email" placeholder="example@gmail.com">
+            </div>
+        </div>
+        
+        <div class="auth-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <div class="auth-input-container">
+                <i class="fas fa-lock field-icon"></i>
+                <input type="password" class="auth-input" id="txt-login-pass" placeholder="Enter Password">
+                <i class="fas fa-eye toggle-eye" id="trigger-eye-btn" onclick="togglePasswordVisibility()"></i>
+            </div>
+        </div>
+        
+        <button class="btn-signin" id="btn-submit-auth">Sign In <i class="fas fa-arrow-right"></i></button>
+        
+        <div class="support-box">
+            <div class="support-title"><i class="fas fa-headset"></i> Need Help? Contact Us</div>
+            <div class="social-grid">
+                <a href="https://wa.me/yournumber" target="_blank" class="social-btn wa"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                <a href="https://t.me/yourchannel" target="_blank" class="social-btn tg"><i class="fab fa-telegram-plane"></i> Telegram</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="block-workspace" class="hidden">
+    <nav class="navbar">
+        <div class="nav-left">
+            <button class="menu-btn" id="menu-toggle"><i class="fas fa-bars"></i></button>
+            <div class="logo">ADMIN <span>PANEL</span></div>
+        </div>
+    </nav>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header-box">
+            <div class="sidebar-logo-icon-bg"><i class="fas fa-user-shield"></i></div>
+            <div class="sidebar-header-text">
+                <span class="sidebar-header-title">Admin Panel</span>
+                <span class="sidebar-header-subtitle" id="user-display-email">Secure Gateway</span>
+            </div>
+            <button class="sidebar-close" id="sidebar-close"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div class="sidebar-menu-cat">Navigation Settings</div>
+        <div class="sidebar-menu-list">
+            <div class="sidebar-item active-menu" id="menu-Dashboard" onclick="switchTab('Dashboard')"><i class="fas fa-chart-line"></i> Dashboard Metrics</div>
+            <div class="sidebar-item" id="menu-ProductManager" onclick="switchTab('ProductManager')"><i class="fas fa-box-open"></i> Add Product</div>
+            <div class="sidebar-item" id="menu-EditProduct" onclick="switchTab('EditProduct')"><i class="fas fa-edit"></i> Edit Product</div>
+            <div class="sidebar-item" id="menu-Resellers" onclick="switchTab('Resellers')"><i class="fas fa-users-cog"></i> Manage Resellers</div>
+            <div class="sidebar-item" id="menu-KeysStock" onclick="switchTab('KeysStock')"><i class="fas fa-warehouse"></i> Keys Stock</div>
+            <div class="sidebar-item" id="menu-Maintenance" onclick="switchTab('Maintenance')"><i class="fas fa-tools"></i> Maintenance Mode</div>
+            <div class="sidebar-item" id="menu-Orders" onclick="switchTab('Orders')"><i class="fas fa-receipt"></i> Total Orders</div>
+            <div class="sidebar-item" id="menu-Deposits" onclick="switchTab('Deposits')"><i class="fas fa-wallet"></i> Deposit History</div>
+            <div class="sidebar-item" id="menu-AutoPayment" onclick="switchTab('AutoPayment')"><i class="fas fa-bolt"></i> Auto Payment Add</div>
+            <div class="sidebar-item" id="menu-Tickets" onclick="switchTab('Tickets')"><i class="fas fa-headset"></i> Support Tickets</div>
+            <div class="sidebar-item" id="menu-Guide" onclick="switchTab('Guide')"><i class="fas fa-book-open"></i> Setup Guide (Kahan Kya Add Kare)</div>
+            <div class="sidebar-item" id="menu-Branding" onclick="switchTab('Branding')"><i class="fas fa-palette"></i> Website Branding</div>
+            <div class="sidebar-item" id="menu-Links" onclick="switchTab('Links')"><i class="fas fa-link"></i> Site Links / How-To</div>
+<div class="sidebar-item" id="menu-Top5" onclick="switchTab('Top5')"><i class="fas fa-trophy"></i> Top 5 Resellers</div>
+<div class="sidebar-item" id="menu-GpaySet" onclick="switchTab('GpaySet')"><i class="fab fa-google-pay"></i> Google Pay Setup</div>
+<div class="sidebar-item" id="menu-GpayReq" onclick="switchTab('GpayReq')"><i class="fas fa-qrcode"></i> GPay Requests</div>
+<div class="sidebar-item" id="menu-ResApi" onclick="switchTab('ResApi')"><i class="fas fa-plug"></i> Reseller API / Endpoint</div>
+<div class="sidebar-item" id="menu-AutoVerify" onclick="switchTab('AutoVerify')"><i class="fas fa-shield-check"></i> Auto Pay Verify</div>
+<div class="sidebar-item" id="menu-Security" onclick="switchTab('Security')"><i class="fas fa-lock"></i> Security</div>
+<div class="sidebar-item" id="menu-Users" onclick="switchTab('Users')"><i class="fas fa-user-shield"></i> All Users / DP</div>
+<div class="sidebar-item" id="menu-Pids" onclick="switchTab('Pids')"><i class="fas fa-barcode"></i> PID Codes</div>
+<div class="sidebar-item" id="menu-Premium" onclick="switchTab('Premium')"><i class="fas fa-crown"></i> Premium Plans Setup</div>
+<div class="sidebar-item" id="menu-Telegram" onclick="switchTab('Telegram')"><i class="fab fa-telegram"></i> Telegram / Chat ID</div>
+<div class="sidebar-item" id="menu-Bots" onclick="switchTab('Bots')"><i class="fas fa-robot"></i> User Bots</div>
+<div class="sidebar-item" id="menu-Broadcast" onclick="switchTab('Broadcast')"><i class="fas fa-bullhorn"></i> Broadcast</div>
+<div class="sidebar-item" id="menu-Backup" onclick="switchTab('Backup')"><i class="fas fa-database"></i> Backup</div>
+            
+            <div class="sidebar-item menu-logout-btn" onclick="triggerAdminLogout()"><i class="fas fa-sign-out-alt"></i> Logout Session</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tab-view-section" id="view-Dashboard">
+            <div class="glass">
+                <h2><i class="fas fa-eye"></i> Realtime System Metrics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header"><span class="stat-label">Total Resellers</span><i class="fas fa-users" style="color:var(--neon-cyan)"></i></div>
+                        <div class="stat-num" id="lbl-total-users">0</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-header"><span class="stat-label">Active Products</span><i class="fas fa-cubes" style="color:var(--neon-purple)"></i></div>
+                        <div class="stat-num" id="lbl-total-prods">0</div>
+                    </div>
+                    <div class="stat-card pink">
+                        <div class="stat-header"><span class="stat-label">Total Generated Keys</span><i class="fas fa-key" style="color:var(--neon-pink)"></i></div>
+                        <div class="stat-num" id="lbl-total-keys">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass">
+                <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+                <div class="qa-grid">
+                    <button class="qa-btn" style="--c:#00ff66" onclick="switchTab('Orders')">
+                        <span class="qa-ic"><i class="fas fa-receipt"></i></span>
+                        <span><span class="qa-t">Total Orders</span><span class="qa-s">Reseller purchases dekho</span></span>
+                    </button>
+                    <button class="qa-btn" style="--c:#ffb800" onclick="switchTab('Deposits')">
+                        <span class="qa-ic"><i class="fas fa-wallet"></i></span>
+                        <span><span class="qa-t">Deposit History</span><span class="qa-s">Deposit, add aur remove</span></span>
+                    </button>
+                    <button class="qa-btn" style="--c:#bc13fe" onclick="switchTab('Resellers')">
+                        <span class="qa-ic"><i class="fas fa-users-cog"></i></span>
+                        <span><span class="qa-t">Manage Resellers</span><span class="qa-s">Balance add / remove karo</span></span>
+                    </button>
+                    <button class="qa-btn" style="--c:#bc13fe" onclick="switchTab('EditProduct')">
+                        <span class="qa-ic"><i class="fas fa-edit"></i></span>
+                        <span><span class="qa-t">Edit Product</span><span class="qa-s">Naam, photo, plans badlo</span></span>
+                    </button>
+                    <button class="qa-btn" style="--c:#00f0ff" onclick="switchTab('KeysStock')">
+                        <span class="qa-ic"><i class="fas fa-warehouse"></i></span>
+                        <span><span class="qa-t">Keys Stock</span><span class="qa-s">Real keys add karo</span></span>
+                    </button>
+                    <button class="qa-btn" style="--c:#ff3d8b" onclick="switchTab('Maintenance')">
+                        <span class="qa-ic"><i class="fas fa-tools"></i></span>
+                        <span><span class="qa-t">Maintenance Mode</span><span class="qa-s">Site ya product band karo</span></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-view-section hidden" id="view-ProductManager">
+            <div class="glass add-hero">
+                <div class="add-hero-ic"><i class="fas fa-box-open"></i></div>
+                <div>
+                    <div class="add-hero-t">Add Product</div>
+                    <div class="add-hero-s">Photo, categories aur plans set karke product turant live karo</div>
+                </div>
+            </div>
+
+            <div class="glass add-card">
+                <div class="step-h"><span class="step-n">1</span> Product Info</div>
+                <div class="input-group"><label>Product Title</label><input type="text" id="prod-name" placeholder="e.g. PHANTOM ANDROID + IOS"/></div>
+
+                <div class="step-h"><span class="step-n">2</span> Product Photo</div>
+                <label class="drop-zone" id="drop-zone" for="prod-image-file">
+                    <div id="drop-empty"><i class="fas fa-cloud-arrow-up"></i><b>Photo upload karo</b><small>Tap karke select karo ya photo yahan drag karke chhod do</small></div>
+                    <img id="prod-img-preview" class="drop-img hidden" alt=""/>
+                </label>
+                <input type="file" id="prod-image-file" accept="image/*" class="hidden"/>
+                <div class="photo-actions"><button type="button" id="prod-img-remove" class="mini-btn danger hidden"><i class="fas fa-trash"></i> Photo hatao</button></div>
+                <div class="input-group" style="margin-top:12px;"><label>Ya Photo Link (optional)</label><input type="text" id="prod-image-url" placeholder="https://..."/></div>
+
+                <div class="step-h"><span class="step-n">3</span> Categories</div>
+                <div class="tag-box" id="np-tags"></div>
+
+                <div class="step-h"><span class="step-n">4</span> Plans (Duration + Price)</div>
+                <p class="plan-hint"><b>User ₹</b> = normal user ka price &nbsp;·&nbsp; <b>Reseller ₹</b> = reseller ka price. Dono bharna zaroori hai. <b>PID</b> = us duration ka supplier PID (1 hour, 1 day... sabka alag).</p>
+                <div class="plan-head"><span>Duration</span><span>User ₹</span><span>Reseller ₹</span><span>PID</span><span></span></div>
+                <div class="plan-box" id="np-plans"></div>
+                <button type="button" class="pl-add" id="np-add-plan"><i class="fas fa-plus"></i> Plan Add Karo</button>
+
+                <div class="step-h"><span class="step-n">5</span> Download Link (optional)</div>
+                <div class="input-group"><input type="text" id="prod-download" placeholder="https://..."/></div>
+
+                <div class="step-h"><span class="step-n">6</span> Default PID (jis plan ka PID khali ho uske liye, optional)</div>
+                <div class="input-group"><input type="text" id="prod-supplier-pid" placeholder="Supplier table wala PID"/></div>
+
+                <div class="step-h"><span class="step-n">7</span> Game, Features aur Video (optional)</div>
+                <div class="input-group"><input type="text" id="prod-game" placeholder="Game: FREEFIRE / CARROM POOL / 8 BALL POOL"/></div>
+                <div class="input-group"><textarea id="prod-features" rows="4" placeholder="Features (har line me ek): Aimbot, Headshot, Esp line"></textarea></div>
+                <div class="input-group"><input type="text" id="prod-video" placeholder="Video / Feedback link (https://...)"/></div>
+                <div class="input-group"><label>Badge (card par dikhega)</label><select id="prod-badge" class="ec-input"><option value="">Koi nahi</option><option value="NEW">NEW</option><option value="HOT">HOT</option><option value="BEST SELLER">BEST SELLER</option></select></div>
+
+                <div class="preview-card">
+                    <div class="pv-label">LIVE PREVIEW</div>
+                    <div class="pv-name" id="pv-name">PRODUCT NAME</div>
+                    <div class="pv-tags" id="pv-tags"></div>
+                    <div class="pv-img-wrap" id="pv-img"><div class="pv-ph"><i class="fas fa-image"></i></div></div>
+                    <div class="pv-meta"><span id="pv-count">0 durations available</span><span>From <b id="pv-from">₹0.00</b></span></div>
+                </div>
+
+                <button class="btn btn-cyan premium-btn" id="btn-add-product"><i class="fas fa-rocket"></i> Deploy Live Product</button>
+            </div>
+
+        </div>
+
+        <div class="tab-view-section hidden" id="view-EditProduct">
+            <div class="ks-hero glass">
+                <div class="ks-hero-ic" style="background:linear-gradient(135deg,#bc13fe,#00f0ff);box-shadow:0 0 24px rgba(188,19,254,.35)"><i class="fas fa-edit"></i></div>
+                <div>
+                    <div class="ks-hero-t">Edit Product</div>
+                    <div class="ks-hero-s">Product ka naam, photo, categories, download link aur plans yahan edit karo</div>
+                </div>
+                <div class="ks-hero-total"><span id="edit-count">0</span><small>Products</small></div>
+            </div>
+            <div class="glass">
+                <div class="tx-toolbar">
+                    <input class="tx-search" id="edit-search" placeholder="Product name se search karo...">
+                </div>
+                <div id="edit-product-list"><div class="empty-note">No products yet</div></div>
+            </div>
+        </div>
+
+        <div class="tab-view-section hidden" id="view-Resellers">
+            <div class="glass">
+                <h2><i class="fas fa-users-cog"></i> Reseller Strategic Account Manager</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Username</th><th>Password</th><th>Email Config</th><th>Balance (₹) · Add / Remove</th><th>Security & Access Actions</th></tr>
+                        </thead>
+                        <tbody id="admin-credentials-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-view-section hidden" id="view-KeysStock">
+            <div class="ks-hero glass">
+                <div class="ks-hero-ic"><i class="fas fa-warehouse"></i></div>
+                <div>
+                    <div class="ks-hero-t">Keys Stock</div>
+                    <div class="ks-hero-s">Yahan jo keys add karoge, sirf wahi reseller ko milengi. Stock nahi = sale nahi.</div>
+                </div>
+                <div class="ks-hero-total"><span id="ks-total">0</span><small>Total keys in stock</small></div>
+            </div>
+            <div class="ks-grid">
+                <div class="glass">
+                    <div class="ks-sec-t"><i class="fas fa-plus-circle"></i> Naya stock add karo</div>
+                    <label class="ks-lbl">Product</label>
+                    <select id="ks-product" class="ks-sel"></select>
+                    <label class="ks-lbl">Plan / Duration</label>
+                    <select id="ks-plan" class="ks-sel"></select>
+                    <label class="ks-lbl"><span>Keys (ek line me ek key)</span><span id="ks-count-live">0 keys</span></label>
+                    <textarea id="ks-keys" class="ks-ta" rows="8" placeholder="FF-XXXXXXXXX-XXXX&#10;FF-YYYYYYYYY-YYYY"></textarea>
+                    <button class="ks-btn" id="btn-add-stock"><i class="fas fa-plus"></i> Add to Stock</button>
+                </div>
+                <div class="glass">
+                    <div class="ks-sec-t"><i class="fas fa-boxes"></i> Current Stock</div>
+                    <div id="ks-stock-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-view-section hidden" id="view-Maintenance">
+            <div class="ks-hero glass">
+                <div class="ks-hero-ic" style="background:linear-gradient(135deg,#ff3d8b,#ffb800);box-shadow:0 0 24px rgba(255,61,139,.35)"><i class="fas fa-tools"></i></div>
+                <div>
+                    <div class="ks-hero-t">Maintenance Mode</div>
+                    <div class="ks-hero-s">Poori site band karo ya sirf kuch products ko maintenance me daalo.</div>
+                </div>
+                <div class="mt-pill live" id="mt-status-pill"><span></span><b>LIVE</b></div>
+            </div>
+            <div class="ks-grid">
+                <div class="glass">
+                    <div class="ks-sec-t"><i class="fas fa-globe"></i> Full Site Maintenance</div>
+                    <div class="mt-row">
+                        <div>
+                            <div class="mt-row-t">Site Maintenance Mode</div>
+                            <div class="mt-row-s">ON karne par reseller ka poora panel band ho jayega</div>
+                        </div>
+                        <label class="ap-switch"><input type="checkbox" id="mt-site-on"><span class="ap-slider"></span></label>
+                    </div>
+                    <label class="ks-lbl">Message (reseller ko dikhega)</label>
+                    <textarea id="mt-site-msg" class="ks-ta" rows="3" placeholder="Hum kuch improvements kar rahe hain..."></textarea>
+                    <button class="ks-btn" id="btn-save-maint"><i class="fas fa-save"></i> Save Maintenance</button>
+                </div>
+                <div class="glass">
+                    <div class="ks-sec-t"><i class="fas fa-box-open"></i> Product Maintenance</div>
+                    <div class="mt-sub">ON product ke Buy par "Maintenance" dikhega aur Download button hide ho jayega.</div>
+                    <div id="mt-product-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-view-section hidden" id="view-Orders">
+            <div class="ks-hero glass">
+                <div class="ks-hero-ic" style="background:linear-gradient(135deg,#00ff66,#00b8ff);box-shadow:0 0 24px rgba(0,255,102,.3)"><i class="fas fa-receipt"></i></div>
+                <div>
+                    <div class="ks-hero-t">Total Orders</div>
+                    <div class="ks-hero-s">Resellers ne admin stock se jo keys khareedi hain, sab yahan real time me</div>
+                </div>
+                <div class="ks-hero-total"><span id="ord-total">0</span><small>Total orders</small></div>
+            </div>
+            <div class="tx-stats">
+                <div class="tx-stat" style="--glow:#00ff66"><div class="tx-stat-l">Revenue</div><div class="tx-stat-v" id="ord-rev">₹0.00</div></div>
+                <div class="tx-stat" style="--glow:#00f0ff"><div class="tx-stat-l">Buying Resellers</div><div class="tx-stat-v" id="ord-buyers">0</div></div>
+                <div class="tx-stat" style="--glow:#bc13fe"><div class="tx-stat-l">Today</div><div class="tx-stat-v" id="ord-today">0</div></div>
+            </div>
+            <div class="glass">
+                <div class="tx-toolbar">
+                    <input class="tx-search" id="ord-search" placeholder="Search user, product ya key...">
+                    <select class="tx-select" id="ord-product"><option value="ALL">All products</option></select>
+                </div>
+                <div class="tx-list" id="ord-list"></div>
+            </div>
+        </div>
+
+        <div class="tab-view-section hidden" id="view-Deposits">
+            <div class="ks-hero glass">
+                <div class="ks-hero-ic" style="background:linear-gradient(135deg,#ffb800,#00ff66);box-shadow:0 0 24px rgba(255,184,0,.3)"><i class="fas fa-wallet"></i></div>
+                <div>
+                    <div class="ks-hero-t">Deposit History</div>
+                    <div class="ks-hero-s">Gateway se aaye deposits, admin ke add/remove kiye balance ka poora record</div>
+                </div>
+                <div class="ks-hero-total"><span id="dep-total">0</span><small>Entries</small></div>
+            </div>
+            <div class="tx-stats">
+                <div class="tx-stat" style="--glow:#00ff66"><div class="tx-stat-l">Total Deposited</div><div class="tx-stat-v" id="dep-in">₹0.00</div></div>
+                <div class="tx-stat" style="--glow:#ff3d8b"><div class="tx-stat-l">Total Removed</div><div class="tx-stat-v" id="dep-out">₹0.00</div></div>
+                <div class="tx-stat" style="--glow:#00f0ff"><div class="tx-stat-l">Today Deposits</div><div class="tx-stat-v" id="dep-today">0</div></div>
+            </div>
+            <div class="glass">
+                <div class="tx-toolbar" id="dep-chips">
+                    <button class="tx-chip active" data-f="ALL" onclick="setDepFilter('ALL')">All</button>
+                    <button class="tx-chip" data-f="gateway" onclick="setDepFilter('gateway')">Gateway</button>
+                    <button class="tx-chip" data-f="admin" onclick="setDepFilter('admin')">Admin Add</button>
+                    <button class="tx-chip" data-f="removed" onclick="setDepFilter('removed')">Removed</button>
+                </div>
+                <div class="tx-list" id="dep-list"></div>
+            </div>
+        </div>
+
+        <div class="tab-view-section hidden" id="view-Tickets">
+            <div class="glass"><h2><i class="fas fa-headset"></i> Support Tickets</h2><div id="tk-admin-list"></div></div>
+        </div>
+
+        <div class="tab-view-section hidden" id="view-Guide"><div class="glass"><h2><i class="fas fa-book-open"></i> Setup Guide</h2>
+<div class="ap-desc" style="line-height:1.9">
+<b>1. Website Branding</b> → naam + logo/DP badlo (user site par turant badalta hai).<br>
+<b>2. Auto Payment Add</b> → Gateway URL, API Key, Site URL, Min/Max daalo, Enable karo. Isse UPI QR payment chalu hota hai.<br>
+<b>3. Auto Payment Add (neeche) → Supplier</b> → Reseller API URL aur API Key daalo, phir Test Connection dabao (connect + balance dikhega). Product me Supplier PID daalne se key supplier se aati hai.<br>
+<b>4. Add Product / Edit Product</b> → product, plan, price, photo, supplier PID.<br>
+<b>5. Keys Stock</b> → apni keys stock me daalo (supplier na ho to).<br>
+<b>6. Site Links / How-To</b> → Telegram, How to Deposit/Buy video, Join link, Donate, announcement, Binance text.<br>
+<b>7. Reseller Banne Ka Amount</b> → Upgrade ke liye minimum balance aur commission %.<br>
+<b>8. Support Tickets</b> → user ke ticket ka reply. <b>Deposit History / Total Orders</b> → record dekho.<br>
+<b>9. Maintenance Mode</b> → poori site ya product band karo.<br>
+<b>10. Google Login</b> → Firebase Console → Authentication → Google ON, aur Authorized domains me apna domain daalo.
+</div></div></div>
+        <div class="tab-view-section hidden" id="view-Branding"><div class="glass">
+<h2><i class="fas fa-palette"></i> Website Branding</h2>
+<div class="input-group"><label>Website / Channel Name</label><input type="text" id="br-name" placeholder="DEMON MODZ"></div>
+<div class="input-group"><label>Logo / DP (image upload)</label><input type="file" id="br-file" accept="image/*"><img id="br-prev" style="width:90px;height:90px;border-radius:50%;object-fit:cover;margin-top:10px;display:none;border:2px solid #1ea7ff"></div>
+<button class="btn btn-cyan" id="br-save"><i class="fas fa-save"></i> Save Branding</button></div></div>
+        <div class="tab-view-section hidden rb-sec" id="view-Top5"><div class="glass"><h2><i class="fas fa-trophy"></i> Top 5 Resellers</h2><p>Yahan jo set karoge wahi user leaderboard me dikhega (khali = automatic).</p><div class="rb-row"><input id="t5u1" placeholder="Username 1" style="margin:0"><input id="t5k1" type="number" placeholder="Keys" style="margin:0;max-width:90px"></div><div class="rb-row"><input id="t5u2" placeholder="Username 2" style="margin:0"><input id="t5k2" type="number" placeholder="Keys" style="margin:0;max-width:90px"></div><div class="rb-row"><input id="t5u3" placeholder="Username 3" style="margin:0"><input id="t5k3" type="number" placeholder="Keys" style="margin:0;max-width:90px"></div><div class="rb-row"><input id="t5u4" placeholder="Username 4" style="margin:0"><input id="t5k4" type="number" placeholder="Keys" style="margin:0;max-width:90px"></div><div class="rb-row"><input id="t5u5" placeholder="Username 5" style="margin:0"><input id="t5k5" type="number" placeholder="Keys" style="margin:0;max-width:90px"></div><button class="btn" onclick="t5Save()">Save Top 5</button> <button class="btn" onclick="rbSave('site_settings/top5',null)">Auto Mode</button></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-GpaySet"><div class="glass"><h2><i class="fab fa-google-pay"></i> Google Pay Setup</h2><label>UPI ID (QR isi par banega)</label><input id="gs-upi" placeholder="name@okhdfcbank"><label>Payee Name</label><input id="gs-name"><label>Min (₹)</label><input id="gs-min" type="number"><label>Max (₹)</label><input id="gs-max" type="number"><button class="btn" onclick="rbSave('site_settings/gpay',{upi:G('gs-upi').value.trim(),name:G('gs-name').value.trim(),min:+G('gs-min').value||10,max:+G('gs-max').value||50000})">Save</button></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-GpayReq"><div class="glass"><h2><i class="fas fa-qrcode"></i> GPay Requests</h2><div id="gr-list"></div></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-ResApi"><div class="glass"><h2><i class="fas fa-plug"></i> Reseller API / Endpoint</h2>
+<p>Ye endpoint naye reseller ko "API / Reseller Access" me dikhega. Kisi ek user ka alag key/endpoint Users tab ke API button se set karo.</p>
+<div id="ra-site" style="font-size:12px;margin:6px 0 10px;color:#9ff;">Endpoint ka sahi path: <b>/api/reseller_v1.php</b> (upar "Meri website ka link lagao" dabao)</div>
+<label>Default Endpoint URL</label>
+<input id="ra-ep" placeholder="https://aapka-app.onrender.com/api/reseller_v1.php">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px;">
+<button class="btn rb-sm" type="button" onclick="raFillSite()"><i class="fas fa-link"></i> Meri website ka link lagao</button>
+<button class="btn rb-sm" type="button" onclick="raTest()"><i class="fas fa-plug"></i> Test Endpoint</button>
+</div>
+<div id="ra-test" style="display:none;margin:8px 0;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5;word-break:break-word;"></div>
+<label>API guide (user ke API page par dikhega, har line alag. Khali = default guide)</label>
+<textarea id="ra-note" rows="6"></textarea>
+<div style="margin:8px 0;"><button class="btn rb-sm" type="button" onclick="raTemplate()"><i class="fas fa-file-alt"></i> Docs template bharo</button></div>
+<label>User ko aisa dikhega (preview)</label>
+<pre id="ra-prev" style="background:rgba(0,0,0,.35);border:1px dashed rgba(0,240,255,.3);border-radius:10px;padding:10px;font-size:11px;color:#7ff;white-space:pre-wrap;word-break:break-all;margin:6px 0 12px;"></pre>
+<button class="btn" onclick="raSave()">Save</button></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-AutoVerify"><div class="glass"><h2><i class="fas fa-shield-check"></i> Auto Pay Verify</h2><p>Ye panel khula ho to har 20 sec me sab pending payments gateway se check hote hain aur balance apne aap add hota hai (user site band ho tab bhi).</p><button class="btn" onclick="apScan(true)"><i class="fas fa-sync"></i> Verify All Pending Now</button><div id="av-list"></div></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-Security"><div class="glass"><h2><i class="fas fa-lock"></i> Security</h2><label><input type="checkbox" id="sc-pid" style="width:auto"> Users ko supplier PID dikhao (OFF = hidden/masked)</label><button class="btn" onclick="rbSave('site_settings/security',{showPid:G('sc-pid').checked})">Save</button></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-Users"><div class="glass"><h2><i class="fas fa-user-shield"></i> All Users</h2><input id="u-q" placeholder="Search username..." oninput="rbUsers()"><div id="u-list"></div></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-Pids"><div class="glass"><h2><i class="fas fa-barcode"></i> PID Codes</h2><p>Har product ke har duration (1 hour, 2 hours, 1 day...) ka supplier PID yahan set karo. Khali chhodoge to product ka default PID lagega.</p><div id="p-list"></div></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-Premium"><div class="glass"><h2><i class="fas fa-crown"></i> Premium Plans</h2><label>Reseller upgrade min wallet (₹)</label><input id="pr-min" type="number"><label>Telegram bot price (₹)</label><input id="pr-bot" type="number"><label>Bot validity (days)</label><input id="pr-days" type="number"><button class="btn" onclick="rbSave('site_settings/premium',{resellerMin:+G('pr-min').value,botPrice:+G('pr-bot').value,botDays:+G('pr-days').value})">Save</button></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-Telegram"><div class="glass"><h2><i class="fab fa-telegram"></i> Telegram / Chat ID</h2><label>Bot Token</label><input id="tg-token"><label>Admin Chat ID</label><input id="tg-chat"><label>Safe Channel</label><input id="tg-chan" placeholder="@channel"><label>Support username</label><input id="tg-sup"><button class="btn" onclick="rbSave('site_settings/telegram',{token:G('tg-token').value.trim(),chatId:G('tg-chat').value.trim(),channel:G('tg-chan').value.trim(),support:G('tg-sup').value.trim()})">Save</button></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-Bots"><div class="glass"><h2><i class="fas fa-robot"></i> User Telegram Bots</h2><div id="b-list"></div></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-Broadcast"><div class="glass"><h2><i class="fas fa-bullhorn"></i> Broadcast</h2><textarea id="bc-t" rows="3" placeholder="Announcement (khali = hata do)"></textarea><button class="btn" onclick="rbUpd('site_settings/links',{announcement:G('bc-t').value.trim()})">Publish</button></div></div>
+<div class="tab-view-section hidden rb-sec" id="view-Backup"><div class="glass"><h2><i class="fas fa-database"></i> Backup</h2><button class="btn" onclick="rbBackup()"><i class="fas fa-download"></i> Download JSON</button></div></div>
+<div class="tab-view-section hidden" id="view-Links">
+            <div class="glass">
+                <h2><i class="fas fa-link"></i> Site Links &amp; How-To Videos</h2>
+                <div class="ap-desc">Yahan se kabhi bhi link badlo, user ke buttons par turant naya link khulega (How To Video wagairah). Khali chhodoge to button "link set nahi" dikhayega.</div>
+                <div class="input-group"><label>How To Buy / How To Use video link <span style="color:#06efe6">(button: HOW TO BUY AND HOW TO USE)</span></label><input type="text" id="lk-howToBuyUrl" placeholder="https://..."></div>
+                <div class="input-group"><label>How To Deposit video link <span style="color:#06efe6">(red HOW TO DEPOSIT? button)</span></label><input type="text" id="lk-howToDepositUrl" placeholder="https://..."></div>
+                <div class="input-group"><label>Donate Money For Any Help link</label><input type="text" id="lk-donateUrl" placeholder="https://..."></div>
+                <div class="input-group"><label>Update Group (JOIN NOW) link</label><input type="text" id="lk-joinUrl" placeholder="https://..."></div>
+                <div class="input-group"><label>Floating Telegram button link</label><input type="text" id="lk-telegramUrl" placeholder="https://..."></div>
+                <div class="input-group"><label>Announcement (dashboard par chalti hui line, khali = band)</label><input type="text" id="lk-announcement" maxlength="160" placeholder="Jaise: Aaj nayi update aayi hai!"></div>
+                <div class="input-group"><label>Safety balance (Keep N+ balance)</label><input type="number" id="lk-safetyBalance" min="0" placeholder="10"></div>
+                <div class="input-group"><label>Free Reseller ke liye kitne referral chahiye</label><input type="number" id="lk-refTarget" min="1" placeholder="30"></div>
+                <div class="input-group"><label>Binance / USDT details</label><textarea id="lk-binanceText" rows="3" placeholder="Wallet address, instructions..."></textarea></div>
+                <div class="input-group"><label>Bkash / Nagad details</label><textarea id="lk-bkashText" rows="3" placeholder="Number, instructions..."></textarea></div>
+                <button class="btn btn-cyan" id="btn-save-links"><i class="fas fa-save"></i> Save</button>
+            </div>
+        </div>
+
+        <div class="tab-view-section hidden" id="view-AutoPayment">
+            <div class="glass">
+                <div class="ap-head"><div class="ic"><i class="fas fa-bolt"></i></div><h2>Payment Setting</h2></div>
+                <div class="ap-desc">Gateway (famgatewy.i) ki API Key add karo. Reseller Deposit me UPI QR se payment karega, 5 minute me expire hoga aur payment hote hi balance apne aap add ho jayega.</div>
+
+                <div class="ap-switch-row"><span><i class="fas fa-power-off" style="margin-right:8px;color:#ff00e5"></i> Enable Auto Payment</span>
+                    <label class="ap-switch"><input type="checkbox" id="ap-enabled"><span class="ap-slider"></span></label>
+                </div>
+
+                                <div class="input-group"><label>Gateway URL (Fam Pay / UPI gateway domain)</label><input type="text" id="ap-gw-url" placeholder="https://yourgateway.com"></div>
+                <div class="input-group"><label>API Key</label>
+                    <div class="ap-keywrap"><input type="password" id="ap-api-key" placeholder="Gateway API Key (dashboard → API Keys)" autocomplete="off"><button type="button" id="ap-key-eye"><i class="fas fa-eye"></i></button></div>
+                </div>
+                <div class="input-group"><label>Site URL (Return URL - https://...)</label><input type="text" id="ap-site-url" placeholder="https://yoursite.com/ (APK / file me chalane par zaroori)"></div>
+                <div class="ap-row2">
+                    <div class="input-group"><label>Min Amount (₹)</label><input type="number" id="ap-min" value="1" min="1"></div>
+                    <div class="input-group"><label>Max Amount (₹)</label><input type="number" id="ap-max" value="50000" min="1"></div>
+                </div>
+                <button class="btn btn-cyan" id="btn-save-autopay"><i class="fas fa-save"></i> Save Payment Setting</button>
+            </div>
+
+            <div class="glass">
+                <h2><i class="fas fa-crown"></i> Reseller Banne Ka Amount</h2>
+                <div class="ap-desc">User ke wallet me itna balance ho to Dashboard par "Upgrade Now" se Reseller ban jayega (paise katenge nahi, sirf balance dekha jayega).</div>
+                <div class="ap-switch-row"><span>Reseller Upgrade ON</span><label class="ap-switch"><input type="checkbox" id="rs-enabled"><span class="ap-slider"></span></label></div>
+                <div class="input-group"><label>Minimum balance (₹)</label><input type="number" id="rs-min" min="0" placeholder="10"></div>
+                <div class="input-group"><label>Referral commission (% har key par)</label><input type="number" id="rs-pct" min="0" max="50" step="0.1" placeholder="1"></div>
+                <button class="btn btn-cyan" id="btn-save-rs"><i class="fas fa-save"></i> Save</button>
+            </div>
+
+            <div class="glass">
+                <h2><i class="fas fa-key"></i> Auto Key Supplier</h2>
+                <div class="ap-desc">Supplier ki auto key ke liye API pehle se saved hai. Bas product add karte waqt uska Supplier PID daalo, key auto milegi.</div>
+                <div class="ap-switch-row"><span>Enable Auto Key</span><label class="ap-switch"><input type="checkbox" id="sup-enabled"><span class="ap-slider"></span></label></div>
+                <div class="input-group"><label>Reseller API URL (endpoint)</label><input type="text" id="sup-url" placeholder="https://supplier.com/api/reseller_v.php"></div>
+                <div class="input-group"><label>Reseller API Key</label><input type="password" id="sup-key" autocomplete="off" placeholder="Active API Access Token"></div>
+                <div class="mk-box">
+                    <div class="ap-switch-row"><span>Master Key use karo</span><label class="ap-switch"><input type="checkbox" id="sup-usemk"><span class="ap-slider"></span></label></div>
+                    <div class="ap-desc" style="margin:6px 0 0">OFF = master key bilkul nahi lagegi (zyada tar supplier ko iski zaroorat nahi). ON = neeche master key daalni padegi.</div>
+                    <div class="input-group" id="sup-mk-wrap" style="display:none;margin-top:10px"><label>Master Key</label><input type="password" id="sup-mk" autocomplete="off" placeholder="Supplier ki master key"></div>
+                </div>
+                <div id="sup-test-result" style="display:none;margin:10px 0;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5;word-break:break-word;"></div>
+                <button class="btn btn-cyan" id="btn-test-sup" type="button"><i class="fas fa-plug"></i> Test Connection + Balance</button>
+                <button class="btn btn-cyan" id="btn-save-sup"><i class="fas fa-save"></i> Save</button>
+            </div>
+
+            <div class="glass">
+                <h2><i class="fas fa-receipt"></i> Recent Auto Payments</h2>
+                <div id="ap-log-list"><div style="color:var(--text-muted);font-size:12px;">No auto payments yet.</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue, update, push, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCr_PXya9KqdggzjE_hgWkb_ZDls-oYIHk",
+  authDomain: "junaid-bot-aaeb1.firebaseapp.com",
+  databaseURL: "https://junaid-bot-aaeb1-default-rtdb.firebaseio.com",
+  projectId: "junaid-bot-aaeb1",
+  storageBucket: "junaid-bot-aaeb1.firebasestorage.app",
+  messagingSenderId: "334406378064",
+  appId: "1:334406378064:web:fdf58b10e421f3da33e755",
+  measurementId: "G-9MPZRRVKKX"
+};
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    const loader = document.getElementById('loader');
+    const statusText = document.getElementById('loader-status-text');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+
+    // DYNAMIC FAST LOADER CONTROLLER
+    function showSpeedLoader(text = "LOADING...") {
+        statusText.innerText = text;
+        loader.classList.remove('hidden');
+    }
+    function hideSpeedLoader() {
+        loader.classList.add('hidden');
+    }
+
+    window.showToast = (msg, type = 'success') => {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> ${msg}`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.remove(); }, 3000);
+    };
+
+    window.togglePasswordVisibility = () => {
+        const pField = document.getElementById('txt-login-pass');
+        const eyeIcon = document.getElementById('trigger-eye-btn');
+        if(pField.type === "password") {
+            pField.type = "text";
+            eyeIcon.className = "fas fa-eye-slash toggle-eye";
+        } else {
+            pField.type = "password";
+            eyeIcon.className = "fas fa-eye toggle-eye";
+        }
+    };
+
+    // SPEED LOADING INITIALIZATION SCRIPT
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            document.getElementById('user-display-email').innerText = user.email;
+            document.getElementById('block-auth-screen').classList.add('hidden');
+            document.getElementById('block-workspace').classList.remove('hidden');
+            initializeDashboardSync();
+        } else {
+            document.getElementById('block-workspace').classList.add('hidden');
+            document.getElementById('block-auth-screen').classList.remove('hidden');
+        }
+        hideSpeedLoader();
+    });
+
+    document.getElementById('btn-submit-auth').onclick = async () => {
+        const email = document.getElementById('txt-login-email').value.trim();
+        const pass = document.getElementById('txt-login-pass').value.trim();
+        if(!email || !pass) return showToast("Please enter Gmail and Password!", "error");
+        
+        showSpeedLoader("VERIFYING CREDENTIALS...");
+        try {
+            await signInWithEmailAndPassword(auth, email, pass);
+            showToast("Firebase Authentication Successful!");
+        } catch(err) {
+            showToast("Incorrect Gmail or Password!", "error");
+            hideSpeedLoader();
+        }
+    };
+
+    window.triggerAdminLogout = async () => {
+        if(confirm("Exit securely and terminate session?")) {
+            showSpeedLoader("TERMINATING SESSION...");
+            try { await signOut(auth); showToast("Session disconnected."); } catch (e) { } finally { hideSpeedLoader(); }
+        }
+    };
+
+    function toggleSidebar() { sidebar.classList.toggle('active'); overlay.classList.toggle('active'); document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : ''; }
+    document.getElementById('menu-toggle').onclick = toggleSidebar;
+    document.getElementById('sidebar-close').onclick = toggleSidebar;
+    overlay.onclick = toggleSidebar;
+
+    window.switchTab = (tabName) => {
+        document.querySelectorAll('.tab-view-section').forEach(view => view.classList.add('hidden'));
+        document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active-menu'));
+        document.getElementById(`view-${tabName}`).classList.remove('hidden');
+        document.getElementById(`menu-${tabName}`).classList.add('active-menu');
+        if(sidebar.classList.contains('active')) toggleSidebar();
+    };
+
+    function initializeDashboardSync() {
+        onValue(ref(db, 'users'), (snapshot) => {
+            adminUsersCache = snapshot.exists() ? snapshot.val() : {};
+            renderOrders();
+            renderDeposits();
+            const credsTable = document.getElementById('admin-credentials-table');
+            if(!snapshot.exists()) {
+                credsTable.innerHTML = `<tr><td colspan="5" style="text-align:center;">No Accounts Found</td></tr>`;
+                document.getElementById('lbl-total-users').innerText = 0;
+                return;
+            }
+            let totalUsers = 0; let totalKeys = 0;
+            credsTable.innerHTML = '';
+
+            snapshot.forEach((child) => {
+                totalUsers++;
+                const uid = child.key; const uData = child.val();
+                if(uData.generatedKeys) totalKeys += Object.keys(uData.generatedKeys).length;
+                const isBanned = uData.banned === true;
+                const isReseller = uData.role === "Reseller";
+                const isOff = uData.status === "OFF";
+                const currentBalance = parseFloat(uData.balance || 0).toFixed(2);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span class="ro-text" style="color:#fff; font-weight:700;">@${uData.username || 'N/A'}</span><div><span class="badge-bal">${uData.role === "Reseller" ? "RESELLER" : "USER"}</span></div></td>
+                    <td><span class="ro-text">${uData.password || 'N/A'}</span></td>
+                    <td><span class="ro-text" style="font-size:11px;">${uData.email || 'N/A'}</span></td>
+                    <td>
+                        <div class="bal-wrap">
+                            <div class="bal-top"><span class="badge-bal">₹${currentBalance}</span></div>
+                            <div class="bal-input-row">
+                                <input type="number" id="amt-${uid}" placeholder="Amount" min="0">
+                                <button class="action-btn add" title="Add balance" onclick="injectBalance('${uid}')"><i class="fas fa-plus"></i> Add</button>
+                                <button class="action-btn remove" title="Remove balance" onclick="removeBalance('${uid}')"><i class="fas fa-minus"></i> Remove</button>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <button class="action-btn ${isOff ? 'toggle-off' : 'toggle-on'}" onclick="toggleUserStatus('${uid}', '${uData.status || 'ON'}')">
+                            <i class="fas ${isOff ? 'fa-toggle-off' : 'fa-toggle-on'}"></i> ${isOff ? 'OFF' : 'ON'}
+                        </button>
+                        <button class="action-btn ${isBanned ? 'unban' : 'ban'}" onclick="toggleBanUser('${uid}', ${isBanned})">${isBanned ? 'Unban' : 'Ban'}</button>
+                        <button class="action-btn ${isReseller ? 'ban' : 'add'}" title="${isReseller ? 'Reseller remove karo' : 'Reseller banao'}" onclick="toggleResellerRole('${uid}', ${isReseller})"><i class="fas fa-user-tag"></i> ${isReseller ? 'Remove Reseller' : 'Make Reseller'}</button>
+                        <button class="action-btn delete" onclick="deleteResellerUser('${uid}', '${uData.username}')"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                credsTable.appendChild(tr);
+            });
+            document.getElementById('lbl-total-users').innerText = totalUsers;
+            document.getElementById('lbl-total-keys').innerText = totalKeys;
+        });
+
+        onValue(ref(db, 'store_management'), (snapshot) => {
+            adminMgmt = snapshot.exists() ? snapshot.val() : {};
+            rebuildAdminProducts();
+        });
+        onValue(ref(db, 'store_products'), (snapshot) => {
+            adminMeta = snapshot.exists() ? snapshot.val() : {};
+            rebuildAdminProducts();
+        });
+        onValue(ref(db, 'key_stock'), (snapshot) => {
+            adminStock = snapshot.exists() ? snapshot.val() : {};
+            renderStockList();
+        });
+        onValue(ref(db, 'site_settings/maintenance'), (snapshot) => {
+            adminSiteMaint = snapshot.exists() ? snapshot.val() : {};
+            renderMaintenance(true);
+        });
+        onValue(ref(db, 'product_maintenance'), (snapshot) => {
+            adminProductMaint = snapshot.exists() ? snapshot.val() : {};
+            renderMaintenance(false);
+        });
+        initAutoPaymentAdmin();
+    }
+
+    function initAutoPaymentAdmin() {
+        const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        onValue(ref(db, 'auto_payment_settings'), (snap) => {
+            if (!snap.exists()) return;
+            const d = snap.val();
+            document.getElementById('ap-enabled').checked = !!d.enabled;
+            document.getElementById('ap-api-key').value = d.apiKey || '';
+            document.getElementById('ap-site-url').value = d.siteUrl || ''; document.getElementById('ap-gw-url').value = d.apiUrl || '';
+            document.getElementById('ap-min').value = d.minAmount || 1;
+            document.getElementById('ap-max').value = d.maxAmount || 50000;
+        });
+        onValue(ref(db, 'auto_payments'), (snap) => {
+            const box = document.getElementById('ap-log-list');
+            if (!snap.exists()) { box.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">No auto payments yet.</div>'; return; }
+            const rows = Object.entries(snap.val()).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 25);
+            box.innerHTML = rows.map(r => `
+                <div class="ap-log">
+                    <div><b>${esc(r.username || r.uid)}</b> • ₹${Number(r.amount || 0).toFixed(2)}<small>${esc(r.id)} • ${r.createdAt ? new Date(r.createdAt).toLocaleString() : ''}${r.reference ? ' • UTR ' + esc(r.reference) : ''}</small></div>
+                    <span class="ap-pill ${esc(r.status || 'pending')}">${esc(r.status || 'pending')}</span>
+                </div>`).join('');
+        });
+        const LK_KEYS = ['announcement', 'howToBuyUrl', 'howToDepositUrl', 'donateUrl', 'joinUrl', 'telegramUrl', 'safetyBalance', 'refTarget', 'binanceText', 'bkashText'];
+        onValue(ref(db, 'site_settings/links'), (snap) => {
+            const d = snap.exists() ? snap.val() : {};
+            LK_KEYS.forEach(k => { const e = document.getElementById('lk-' + k); if (e) e.value = d[k] != null ? d[k] : ''; });
+        });
+        ['howToBuyUrl', 'howToDepositUrl', 'donateUrl', 'joinUrl', 'telegramUrl'].forEach(k => {
+            const inp = document.getElementById('lk-' + k); if (!inp) return;
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-cyan'; b.style.cssText = 'margin-top:6px;padding:6px 12px;font-size:12px;';
+            b.innerHTML = '<i class="fas fa-up-right-from-square"></i> Test link'; b.onclick = () => inp.value.trim() ? window.open(inp.value.trim(), '_blank') : showToast('Pehle link daalo', 'error');
+            inp.parentNode.appendChild(b);
+        });
+        document.getElementById('btn-save-links').onclick = async () => {
+            const o = { updatedAt: Date.now() };
+            LK_KEYS.forEach(k => { o[k] = document.getElementById('lk-' + k).value.trim(); });
+            for (const k of ['howToBuyUrl', 'howToDepositUrl', 'donateUrl', 'joinUrl', 'telegramUrl']) if (o[k] && !/^https?:\/\//i.test(o[k])) return showToast(k + ' https:// se start hona chahiye', 'error');
+            try { await set(ref(db, 'site_settings/links'), o); showToast('Links saved!'); } catch (e) { showToast('Save failed!', 'error'); }
+        };
+        onValue(ref(db, 'site_settings/reseller_upgrade'), (snap) => {
+            const d = snap.exists() ? snap.val() : {};
+            document.getElementById('rs-enabled').checked = !!d.enabled;
+            document.getElementById('rs-min').value = d.minBalance != null ? d.minBalance : 10;
+            document.getElementById('rs-pct').value = d.commissionPct != null ? d.commissionPct : 1;
+        });
+        document.getElementById('btn-save-rs').onclick = async () => {
+            const minBalance = Number(document.getElementById('rs-min').value);
+            if (!(minBalance >= 0)) return showToast('Sahi amount daalo', 'error');
+            try { await set(ref(db, 'site_settings/reseller_upgrade'), { enabled: document.getElementById('rs-enabled').checked, minBalance, commissionPct: Number(document.getElementById('rs-pct').value) || 0, updatedAt: Date.now() }); showToast('Reseller setting saved!'); }
+            catch (e) { showToast('Save failed!', 'error'); }
+        };
+        onValue(ref(db, 'tickets'), (snap) => {
+            const box = document.getElementById('tk-admin-list'); if (!box) return;
+            const list = Object.entries(snap.val() || {}).sort((a, b) => b[1].createdAt - a[1].createdAt);
+            box.innerHTML = list.length ? list.map(([id, t]) => `<div style="border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;gap:8px;"><b>@${escA(t.username)} · ${escA(t.subject)}</b><span style="font-size:12px;color:${t.status === 'answered' ? '#22c55e' : '#f59e0b'};">${t.status === 'answered' ? 'ANSWERED' : 'OPEN'}</span></div><p style="margin:6px 0;opacity:.8;font-size:13px;">${escA(t.message)}</p><div class="input-group"><input type="text" id="rp-${escA(id)}" value="${escA(t.reply || '')}" placeholder="Reply likho"></div><button class="btn btn-cyan" onclick="replyTicket('${escA(id)}')"><i class="fas fa-reply"></i> Reply</button></div>`).join('') : '<p style="opacity:.6;">Koi ticket nahi.</p>';
+        });
+        window.replyTicket = async (id) => {
+            const reply = document.getElementById('rp-' + id).value.trim();
+            if (!reply) return showToast('Reply likho', 'error');
+            try { await update(ref(db, `tickets/${id}`), { reply, status: 'answered', repliedAt: Date.now() }); showToast('Reply bhej diya!'); }
+            catch (e) { showToast('Failed!', 'error'); }
+        };
+        // Supplier (bantibhaya.t) ki API pehle se saved: pehli baar apne aap set + enable ho jayegi
+        const SUP_DEFAULT = { apiKey: '' };
+        onValue(ref(db, 'supplier_settings'), (snap) => {
+            const d = snap.exists() ? snap.val() : {};
+            if (false) { // khali key ko dobara save nahi karna
+                set(ref(db, 'supplier_settings'), { enabled: true, url: d.url || '', apiKey: d.apiKey || SUP_DEFAULT.apiKey, updatedAt: Date.now() }).catch(() => {});
+                return;
+            }
+            document.getElementById('sup-enabled').checked = !!d.enabled;
+            document.getElementById('sup-key').value = d.apiKey || ''; document.getElementById('sup-url').value = d.url || '';
+            document.getElementById('sup-usemk').checked = !!d.useMasterKey; document.getElementById('sup-mk').value = d.masterKey || '';
+            document.getElementById('sup-mk-wrap').style.display = d.useMasterKey ? '' : 'none';
+            set(ref(db, 'supplier_public'), { enabled: !!d.enabled }).catch(() => {});
+            
+        });
+        const supNormUrl = () => {
+            let u = document.getElementById('sup-url').value.trim();
+            if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+            return u;
+        };
+        const supEsc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const supShow = (ok, html) => {
+            const b = document.getElementById('sup-test-result');
+            b.style.display = 'block';
+            b.style.background = ok === true ? 'rgba(0,255,102,.10)' : ok === false ? 'rgba(255,60,80,.10)' : 'rgba(0,240,255,.08)';
+            b.style.border = '1px solid ' + (ok === true ? '#00ff66' : ok === false ? '#ff3c50' : '#00f0ff');
+            b.style.color = ok === true ? '#7dffb0' : ok === false ? '#ff9aa6' : '#9ff';
+            b.innerHTML = html;
+        };
+        // Response me se balance dhundo (kisi bhi nested JSON me)
+        const supFindField = (obj, re, depth = 0) => {
+            if (!obj || typeof obj !== 'object' || depth > 5) return null;
+            for (const k of Object.keys(obj)) {
+                const v = obj[k];
+                if (re.test(k) && (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v))))) return { key: k, value: v };
+            }
+            for (const k of Object.keys(obj)) {
+                const r = supFindField(obj[k], re, depth + 1);
+                if (r) return r;
+            }
+            return null;
+        };
+        const supFindText = (obj, re, depth = 0) => {
+            if (!obj || typeof obj !== 'object' || depth > 5) return null;
+            for (const k of Object.keys(obj)) { if (re.test(k) && typeof obj[k] === 'string' && obj[k]) return obj[k]; }
+            for (const k of Object.keys(obj)) { const r = supFindText(obj[k], re, depth + 1); if (r) return r; }
+            return null;
+        };
+        const supReq = async (label, url, opts) => {
+            const out = { label, ok: false, status: 0, json: null, text: '', err: null };
+            const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
+            try {
+                const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts));
+                out.status = r.status; out.ok = r.ok;
+                try { out.text = (await r.text()).slice(0, 2000); } catch (e) {}
+                try { out.json = JSON.parse(out.text); } catch (e) {}
+            } catch (e) { out.err = e && e.name === 'AbortError' ? 'timeout' : 'network'; }
+            finally { clearTimeout(to); }
+            return out;
+        };
+        const supTest = async () => {
+            const url = supNormUrl();
+            const apiKey = document.getElementById('sup-key').value.trim();
+            if (!url) return supShow(false, '<b>URL khali hai.</b> Pehle Reseller API URL daalo.');
+            try { new URL(url); } catch (e) { return supShow(false, '<b>URL galat hai.</b> Example: https://supplier.com/api/reseller_v.php'); }
+            if (!apiKey) return supShow(false, '<b>API Key khali hai.</b> Pehle API Key daalo.');
+            const btn = document.getElementById('btn-test-sup');
+            btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+            supShow(null, 'Connect karke balance check kar raha hoon...');
+            try {
+                const sep = url.includes('?') ? '&' : '?';
+                const q = 'api_key=' + encodeURIComponent(apiKey) + '&apikey=' + encodeURIComponent(apiKey) + '&key=' + encodeURIComponent(apiKey) + '&action=balance';
+                const hdr = { 'Authorization': 'Bearer ' + apiKey, 'x-api-key': apiKey, 'Accept': 'application/json, text/plain, */*' };
+                const tries = [
+                    ['GET + header', url, { method: 'GET', headers: hdr }],
+                    ['GET + query', url + sep + q, { method: 'GET' }],
+                    ['POST + header', url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr), body: JSON.stringify({ api_key: apiKey, apikey: apiKey, key: apiKey, action: 'balance' }) }],
+                    ['POST + form', url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: q }]
+                ];
+                const results = [];
+                let best = null;
+                const BAL = /^(balance|bal|wallet|wallet_balance|available_balance|current_balance|credits?|credit_balance|funds|coins?|amount)$/i;
+                for (const [label, u, o] of tries) {
+                    const r = await supReq(label, u, o);
+                    results.push(r);
+                    if (r.ok && r.json) {
+                        const b = supFindField(r.json, BAL);
+                        r.balance = b;
+                        if (b) { best = r; break; }
+                        if (!best) best = r;
+                    } else if (r.ok && !best) best = r;
+                }
+                if (best) {
+                    const b = best.balance || (best.json ? supFindField(best.json, BAL) : null);
+                    const uname = best.json ? supFindText(best.json, /^(username|user|name|reseller|email)$/i) : null;
+                    let h = '<b>\u2705 Connected!</b> Supplier API chal rahi hai (HTTP ' + best.status + ').';
+                    if (b) h += '<div style="font-size:20px;font-weight:700;margin:8px 0 2px;color:#00ff66;">Balance: ' + supEsc(b.value) + '</div>';
+                    else h += '<br><span style="color:#ffd27a">Balance field response me nahi mila (supplier ne alag naam se bheja ho sakta hai).</span>';
+                    if (uname) h += '<br>Account: <b>' + supEsc(uname) + '</b>';
+                    if (!b && best.text) h += '<br><small>Response: ' + supEsc(best.text.slice(0, 300)) + '</small>';
+                    return supShow(true, h);
+                }
+                // koi bhi 2xx nahi aaya
+                const got = results.filter(r => r.status);
+                if (got.length) {
+                    const auth = got.find(r => r.status === 401 || r.status === 403);
+                    const nf = got.every(r => r.status === 404);
+                    const snippet = got[0].text ? '<br><small>Response: ' + supEsc(got[0].text.slice(0, 250)) + '</small>' : '';
+                    if (auth) return supShow(false, '<b>\u26A0\uFE0F Server connect hua, par API Key reject hui (HTTP ' + auth.status + ').</b><br>API Key dobara check karo.' + snippet);
+                    if (nf) return supShow(false, '<b>\u26A0\uFE0F Server mila, par URL/endpoint nahi mila (HTTP 404).</b><br>Reseller API URL ka path check karo.' + snippet);
+                    return supShow(false, '<b>\u26A0\uFE0F Server connect hua par sahi jawab nahi aaya (HTTP ' + got[0].status + ').</b>' + snippet);
+                }
+                if (results.every(r => r.err === 'timeout')) return supShow(false, '<b>\u274C Timeout.</b> 15 second me server ne jawab nahi diya.');
+                // browser CORS: sirf reachability
+                try {
+                    await fetch(url, { method: 'GET', mode: 'no-cors' });
+                    return supShow(true, '<b>\u2705 Server reachable hai</b>, par browser (CORS) supplier ka jawab padhne nahi deta, isliye balance yahan nahi dikh sakta.<br><small>Supplier se kahो ki apne API par CORS allow kare (Access-Control-Allow-Origin), tab balance bhi dikhega.</small>');
+                } catch (e2) {
+                    return supShow(false, '<b>\u274C Connect nahi hua.</b> URL galat hai, server band hai ya internet issue hai.');
+                }
+            } finally { btn.disabled = false; btn.innerHTML = old; }
+        };
+        document.getElementById('sup-usemk').onchange = (e) => { document.getElementById('sup-mk-wrap').style.display = e.target.checked ? '' : 'none'; };
+        // Pehle apne server se check (CORS ki dikkat nahi), na ho to seedha browser se
+        const supTestServer = async () => {
+            const site = window.__apiSite || location.origin;
+            const user = getAuth(app).currentUser; if (!user) return false;
+            const url = supNormUrl(), apiKey = document.getElementById('sup-key').value.trim();
+            if (!url) { supShow(false, '<b>URL khali hai.</b> Pehle Reseller API URL daalo.'); return true; }
+            if (!apiKey) { supShow(false, '<b>API Key khali hai.</b> Pehle API Key daalo.'); return true; }
+            const useMasterKey = document.getElementById('sup-usemk').checked, masterKey = document.getElementById('sup-mk').value.trim();
+            if (useMasterKey && !masterKey) { supShow(false, '<b>Master Key ON hai par key khali hai.</b> Key daalo ya OFF karo.'); return true; }
+            let j;
+            try { const idToken = await user.getIdToken(); j = await window.dmJson(await fetch(site + '/api/admin/test', { method: 'POST', body: JSON.stringify({ idToken, url, apiKey, useMasterKey, masterKey }) })); } catch (e) { return false; }
+            const mk = 'Master Key: <b>' + (j.master_key || (useMasterKey ? 'ON' : 'OFF')) + '</b>';
+            if (j.success) supShow(true, '<b>\u2705 Connected!</b> ' + supEsc(j.message || '') + (j.balance != null ? '<div style="font-size:20px;font-weight:700;margin:8px 0 2px;color:#00ff66;">Balance: ' + supEsc(j.balance) + '</div>' : '') + '<br>' + mk + '<br><small>Server check: <b>pass</b></small>');
+            else supShow(false, '<b>\u26A0\uFE0F ' + supEsc(j.message || 'Connect nahi hua') + '</b><br>' + mk + (j.response ? '<br><small>Response: ' + supEsc(j.response) + '</small>' : ''));
+            return true;
+        };
+        document.getElementById('btn-test-sup').onclick = async () => {
+            const btn = document.getElementById('btn-test-sup'); btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+            supShow(null, 'Server se connect karke check kar raha hoon...');
+            let done = false; try { done = await supTestServer(); } catch (e) {}
+            btn.disabled = false; btn.innerHTML = old;
+            if (!done) supTest();
+        };
+        document.getElementById('btn-save-sup').onclick = async () => {
+            const url = supNormUrl();
+            const apiKey = document.getElementById('sup-key').value.trim();
+            if (!url) return showToast('Reseller API URL daalo', 'error');
+            try { new URL(url); } catch (e) { return showToast('API URL sahi nahi hai', 'error'); }
+            if (!apiKey) return showToast('API Key daalo', 'error');
+            const useMasterKey = document.getElementById('sup-usemk').checked, masterKey = document.getElementById('sup-mk').value.trim();
+            if (useMasterKey && !masterKey) return showToast('Master Key ON hai, key daalo ya OFF karo', 'error');
+            try {
+                const en = document.getElementById('sup-enabled').checked;
+                await set(ref(db, 'supplier_settings'), { enabled: en, url, apiKey, useMasterKey, masterKey, updatedAt: Date.now() });
+                set(ref(db, 'supplier_public'), { enabled: en }).catch(() => {});
+                document.getElementById('sup-url').value = url;
+                showToast('Supplier setting saved!');
+                supTest();
+            } catch (e) { showToast('Save failed!', 'error'); }
+        };
+        
+document.getElementById('ap-key-eye').onclick = () => {
+            const i = document.getElementById('ap-api-key');
+            i.type = i.type === 'password' ? 'text' : 'password';
+        };
+        document.getElementById('btn-save-autopay').onclick = async () => {
+            const enabled = document.getElementById('ap-enabled').checked;
+            let apiUrl = document.getElementById('ap-gw-url').value.trim().replace(/\/+$/,''); if (apiUrl && !/^https?:\/\//i.test(apiUrl)) apiUrl = 'https://' + apiUrl;
+            if (!apiUrl) return showToast('Gateway URL daalo (jaise https://yourgateway.com)', 'error');
+            const apiKey = document.getElementById('ap-api-key').value.trim();
+            const siteUrl = document.getElementById('ap-site-url').value.trim();
+            const minAmount = parseFloat(document.getElementById('ap-min').value) || 1;
+            const maxAmount = parseFloat(document.getElementById('ap-max').value) || 50000;
+            if (siteUrl && !/^https?:\/\//i.test(siteUrl)) return showToast("Site URL https:// se start hona chahiye", "error");
+            if (!apiKey) return showToast("API Key required hai!", "error");
+            if (minAmount < 1 || maxAmount <= minAmount) return showToast("Min / Max amount sahi daalo (Min 1)", "error");
+            try {
+                await set(ref(db, 'auto_payment_settings'), { enabled, apiUrl, apiKey, siteUrl, minAmount, maxAmount, updatedAt: Date.now() });
+                showToast("Payment Setting saved!");
+            } catch (e) { showToast("Save failed!", "error"); }
+        };
+    }
+
+    /* ===================== PRODUCT MANAGER (Add + Edit) ===================== */
+    let adminMgmt = {};
+    let adminMeta = {};
+    let adminProductsCache = {};
+    let adminStock = {};
+    let adminSiteMaint = {};
+    let adminProductMaint = {};
+    let npImageData = '';
+    const pendingImg = {};
+    const ADMIN_TAGS = ['ANDROID', 'ANDROID NON ROOT', 'PC', 'IOS'];
+
+
+    (function(){ let logo='';
+      onValue(ref(db,'site_settings/branding'),s=>{const b=s.val()||{};document.getElementById('br-name').value=b.siteName||'';logo=b.logo||'';const p=document.getElementById('br-prev');if(logo){p.src=logo;p.style.display='block';}});
+      document.getElementById('br-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;logo=await compressImage(f);const p=document.getElementById('br-prev');p.src=logo;p.style.display='block';};
+      document.getElementById('br-save').onclick=async()=>{try{await set(ref(db,'site_settings/branding'),{siteName:document.getElementById('br-name').value.trim(),logo,updatedAt:Date.now()});showToast('Branding saved!');}catch(e){showToast('Save failed!','error');}};
+    })();
+    function escA(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function pSlug(t) { return String(t || '').trim().replace(/[^a-zA-Z0-9]/g, '_'); }
+    function tagBoxHTML(selected = []) {
+        return ADMIN_TAGS.map(t => `<label class="tag-chk"><input type="checkbox" value="${escA(t)}" ${selected.includes(t) ? 'checked' : ''}> ${escA(t)}</label>`).join('');
+    }
+    function readTagBox(box) { return [...box.querySelectorAll('input:checked')].map(i => i.value); }
+    function planRowsHTML(plans) {
+        return plans.map(p => `<div class="plan-row" data-pk="${escA(p.pk || '')}">
+            <input type="text" class="pl-days" placeholder="Duration e.g. 7 Days" value="${escA(p.days)}">
+            <input type="number" class="pl-price" placeholder="User ₹" step="0.01" min="0" value="${p.price === '' || p.price === undefined || isNaN(p.price) ? '' : p.price}">
+            <input type="number" class="pl-rprice" placeholder="Reseller ₹" step="0.01" min="0" value="${p.rprice === '' || p.rprice === undefined || p.rprice === null || isNaN(p.rprice) ? '' : p.rprice}">
+            <input type="text" class="pl-pid" placeholder="PID (is duration ka, optional)" value="${escA(p.pid || '')}">
+            <button type="button" class="pl-del" onclick="this.closest('.plan-row').remove()"><i class="fas fa-trash"></i></button>
+        </div>`).join('');
+    }
+    function readPlans(box) {
+        return [...box.querySelectorAll('.plan-row')].map(r => ({
+            pk: r.dataset.pk || '',
+            days: r.querySelector('.pl-days').value.trim(),
+            price: parseFloat(r.querySelector('.pl-price').value),
+            rprice: parseFloat(r.querySelector('.pl-rprice').value),
+            pid: ((r.querySelector('.pl-pid') || {}).value || '').trim()
+        })).filter(p => p.days || !isNaN(p.price));
+    }
+    function hasDupDays(plans) {
+        const seen = new Set();
+        for (const p of plans) {
+            const k = p.days.toLowerCase();
+            if (seen.has(k)) return true;
+            seen.add(k);
+        }
+        return false;
+    }
+    function compressImage(file) {
+        return new Promise((res, rej) => {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                const s = Math.min(1, 700 / Math.max(img.width, img.height));
+                const c = document.createElement('canvas');
+                c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url);
+                res(c.toDataURL('image/jpeg', 0.85));
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+            img.src = url;
+        });
+    }
+
+    // Create-form setup (premium)
+    document.getElementById('np-tags').innerHTML = tagBoxHTML();
+    document.getElementById('np-plans').innerHTML = planRowsHTML([{ days: '', price: '' }]);
+
+    function updatePreview() {
+        const name = document.getElementById('prod-name').value.trim();
+        const tags = readTagBox(document.getElementById('np-tags'));
+        const plans = readPlans(document.getElementById('np-plans')).filter(p => p.days && !isNaN(p.price));
+        const img = npImageData || document.getElementById('prod-image-url').value.trim();
+        document.getElementById('pv-name').innerText = name || 'PRODUCT NAME';
+        document.getElementById('pv-tags').innerHTML = tags.length
+            ? tags.map(t => `<span class="pv-tag"><i class="fas fa-tag"></i>${escA(t)}</span>`).join('')
+            : '<span class="pv-hint">Categories select karo</span>';
+        document.getElementById('pv-img').innerHTML = img
+            ? `<img src="${escA(img)}" alt="" onerror="this.parentNode.innerHTML='<div class=&quot;pv-ph&quot;><i class=&quot;fas fa-image&quot;></i></div>'">`
+            : `<div class="pv-ph"><i class="fas fa-image"></i></div>`;
+        document.getElementById('pv-count').innerText = `${plans.length} durations available`;
+        document.getElementById('pv-from').innerText = plans.length ? `₹${Math.min(...plans.map(p => p.price)).toFixed(2)}` : '₹0.00';
+    }
+
+    function showPhoto(dataUrl) {
+        npImageData = dataUrl;
+        const pv = document.getElementById('prod-img-preview');
+        pv.src = dataUrl; pv.classList.remove('hidden');
+        document.getElementById('drop-empty').classList.add('hidden');
+        document.getElementById('prod-img-remove').classList.remove('hidden');
+        updatePreview();
+    }
+    function clearPhoto() {
+        npImageData = '';
+        document.getElementById('prod-img-preview').classList.add('hidden');
+        document.getElementById('prod-img-preview').removeAttribute('src');
+        document.getElementById('drop-empty').classList.remove('hidden');
+        document.getElementById('prod-img-remove').classList.add('hidden');
+        document.getElementById('prod-image-file').value = '';
+        updatePreview();
+    }
+    async function handlePhotoFile(file) {
+        if (!file || !file.type.startsWith('image/')) return showToast("Sirf image file select karo", "error");
+        try { showPhoto(await compressImage(file)); showToast("Photo ready!"); }
+        catch (err) { showToast("Photo load nahi hui", "error"); }
+    }
+
+    document.getElementById('prod-image-file').onchange = (e) => handlePhotoFile(e.target.files[0]);
+    document.getElementById('prod-img-remove').onclick = (e) => { e.preventDefault(); clearPhoto(); };
+    const dz = document.getElementById('drop-zone');
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('over'); }));
+    dz.addEventListener('drop', (e) => handlePhotoFile(e.dataTransfer.files[0]));
+
+    document.getElementById('prod-name').addEventListener('input', updatePreview);
+    document.getElementById('prod-image-url').addEventListener('input', updatePreview);
+    document.getElementById('np-tags').addEventListener('change', updatePreview);
+    document.getElementById('np-plans').addEventListener('input', updatePreview);
+    document.getElementById('np-plans').addEventListener('click', () => setTimeout(updatePreview, 0));
+    document.getElementById('np-add-plan').onclick = () => {
+        document.getElementById('np-plans').insertAdjacentHTML('beforeend', planRowsHTML([{ days: '', price: '' }]));
+        updatePreview();
+    };
+    updatePreview();
+
+    function resetCreateForm() {
+        document.getElementById('prod-name').value = '';
+        document.getElementById('prod-image-url').value = '';
+        document.getElementById('prod-download').value = '';
+        clearPhoto();
+        document.getElementById('np-tags').innerHTML = tagBoxHTML();
+        document.getElementById('np-plans').innerHTML = planRowsHTML([{ days: '', price: '' }]);
+        updatePreview();
+    }
+
+    async function saveProductTo(oldKey, data) {
+        const key = pSlug(data.name);
+        const plansObj = {};
+        const used = new Set();
+        data.plans.forEach((p, i) => {
+            let pk = p.pk;
+            if (!pk || used.has(pk)) pk = `p${Date.now().toString(36)}${i}_${pSlug(p.days)}`;
+            used.add(pk);
+            plansObj[pk] = { productName: data.name, daysPlan: p.days, priceRate: p.price, resellerPrice: p.rprice, supplierPid: p.pid || '' };
+        });
+        await set(ref(db, `store_management/${key}`), plansObj);
+        await set(ref(db, `store_products/${key}`), {
+            name: data.name,
+            tags: data.tags,
+            imageUrl: data.imageUrl || '',
+            downloadUrl: data.downloadUrl || '',
+            supplierPid: data.supplierPid || '',
+            game: data.game || '',
+            features: data.features || '',
+            videoUrl: data.videoUrl || '',
+            badge: data.badge || ''
+        });
+        if (oldKey && oldKey !== key) {
+            if (adminStock && adminStock[oldKey]) {
+                await set(ref(db, `key_stock/${key}`), adminStock[oldKey]);
+                await remove(ref(db, `key_stock/${oldKey}`));
+            }
+            await remove(ref(db, `store_management/${oldKey}`));
+            await remove(ref(db, `store_products/${oldKey}`));
+        }
+    }
+
+    document.getElementById('btn-add-product').onclick = async () => {
+        const name = document.getElementById('prod-name').value.trim();
+        const image = npImageData || document.getElementById('prod-image-url').value.trim();
+        const downloadUrl = document.getElementById('prod-download').value.trim();
+        const supplierPid = document.getElementById('prod-supplier-pid').value.trim();
+        const game = document.getElementById('prod-game').value.trim();
+        const features = document.getElementById('prod-features').value.trim();
+        const videoUrl = document.getElementById('prod-video').value.trim();
+        const badge = document.getElementById('prod-badge').value;
+        const tags = readTagBox(document.getElementById('np-tags'));
+        const plans = readPlans(document.getElementById('np-plans'));
+
+        if (!name) return showToast("Product title daalo!", "error");
+        if (!plans.length || plans.some(p => !p.days || isNaN(p.price) || isNaN(p.rprice))) return showToast("Har plan me duration aur price bharo", "error");
+        if (hasDupDays(plans)) return showToast("Do duration ka naam same nahi ho sakta", "error");
+        if (adminProductsCache[pSlug(name)]) return showToast("Ye product already hai, Edit section me edit karo", "error");
+
+        showSpeedLoader("DEPLOYING ASSETS...");
+        try {
+            await saveProductTo(null, { name, tags, imageUrl: image, downloadUrl, supplierPid, game, features, videoUrl, badge, plans });
+            showToast("Live product deployed!");
+            resetCreateForm();
+            document.getElementById('edit-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (e) {
+            showToast("Database deployment error", "error");
+        } finally {
+            hideSpeedLoader();
+        }
+    };
+
+    function rebuildAdminProducts() {
+        const out = {};
+        let totalPlans = 0;
+        Object.keys(adminMgmt || {}).forEach(k => {
+            const plansObj = adminMgmt[k] || {};
+            const meta = (adminMeta && adminMeta[k]) || {};
+            const first = Object.values(plansObj)[0] || {};
+            const plans = Object.keys(plansObj).filter(pk => plansObj[pk] && typeof plansObj[pk] === 'object').map(pk => ({
+                pk: pk,
+                days: plansObj[pk].daysPlan || pk,
+                price: parseFloat(plansObj[pk].priceRate || 0),
+                rprice: parseFloat(plansObj[pk].resellerPrice || 0),
+                pid: String(plansObj[pk].supplierPid || '')
+            }));
+            totalPlans += plans.length;
+            out[k] = {
+                name: meta.name || first.productName || k,
+                tags: Array.isArray(meta.tags) ? meta.tags : Object.keys(meta.tags || {}),
+                imageUrl: meta.imageUrl || '',
+                downloadUrl: meta.downloadUrl || '',
+                supplierPid: meta.supplierPid || '',
+                game: meta.game || '',
+                features: meta.features || '',
+                videoUrl: meta.videoUrl || '',
+                badge: meta.badge || '',
+                plans
+            };
+        });
+        adminProductsCache = out;
+        document.getElementById('lbl-total-prods').innerText = totalPlans;
+        renderAdminProducts();
+        refreshStockSelects();
+        renderStockList();
+        renderMaintenance(false);
+    }
+
+    /* ===== TOTAL ORDERS ===== */
+    let adminUsersCache = {};
+    let ordSearch = '', ordProduct = 'ALL', depFilter = 'ALL';
+    const txTime = (t) => t.ts || Date.parse(t.date) || 0;
+    const fmtTime = (ms) => ms ? new Date(ms).toLocaleString() : '—';
+    const isToday = (ms) => !!ms && new Date(ms).toDateString() === new Date().toDateString();
+    const money = (n) => '₹' + (Number(n) || 0).toFixed(2);
+
+    function collectOrders() {
+        const out = [];
+        Object.entries(adminUsersCache).forEach(([uid, u]) => {
+            Object.entries(u.generatedKeys || {}).forEach(([id, k]) => {
+                if (k && k.source === 'stock') out.push({ uid, username: u.username || 'N/A', id, ...k });
+            });
+        });
+        return out.sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0));
+    }
+
+    function renderOrders() {
+        const box = document.getElementById('ord-list');
+        if (!box) return;
+        const all = collectOrders();
+        const prods = [...new Set(all.map(o => o.product).filter(Boolean))].sort();
+        const sel = document.getElementById('ord-product');
+        if (sel.dataset.built !== prods.join('|')) {
+            const prev = sel.value;
+            sel.innerHTML = '<option value="ALL">All products</option>' + prods.map(p => `<option value="${escA(p)}">${escA(p)}</option>`).join('');
+            sel.value = (prev === 'ALL' || prods.includes(prev)) ? prev : 'ALL';
+            sel.dataset.built = prods.join('|');
+        }
+        ordProduct = sel.value;
+        const rev = all.reduce((t, o) => t + (Number(o.price) || 0), 0);
+        document.getElementById('ord-total').innerText = all.length;
+        document.getElementById('ord-rev').innerText = money(rev);
+        document.getElementById('ord-buyers').innerText = new Set(all.map(o => o.uid)).size;
+        document.getElementById('ord-today').innerText = all.filter(o => isToday(Date.parse(o.timestamp))).length;
+
+        const q = ordSearch.trim().toLowerCase();
+        const list = all.filter(o => (ordProduct === 'ALL' || o.product === ordProduct) &&
+            (!q || [o.username, o.product, o.keyCode].some(v => String(v || '').toLowerCase().includes(q))));
+        if (!list.length) {
+            box.innerHTML = `<div class="tx-empty">${all.length ? 'Koi order match nahi hua' : 'Abhi tak koi order nahi hai'}</div>`;
+            return;
+        }
+        box.innerHTML = list.slice(0, 300).map(o => `
+            <div class="tx-item">
+                <div class="tx-accent in"></div>
+                <div>
+                    <div class="tx-main-t">${escA(o.product)}</div>
+                    <div class="tx-main-s">
+                        <span><i class="fas fa-user"></i>@${escA(o.username)}</span>
+                        <span><i class="fas fa-clock"></i>${escA(o.duration || '')}</span>
+                        <span><i class="fas fa-calendar"></i>${fmtTime(Date.parse(o.timestamp))}</span>
+                    </div>
+                    <div class="tx-key">${escA(o.keyCode)} <button class="tx-copy" data-k="${escA(o.keyCode)}" onclick="copyTxKey(this)"><i class="far fa-copy"></i></button></div>
+                </div>
+                <div class="tx-amt in">${o.price !== undefined ? money(o.price) : '—'}</div>
+            </div>`).join('');
+    }
+
+    /* ===== DEPOSIT HISTORY ===== */
+    function collectDeposits() {
+        const out = [];
+        Object.entries(adminUsersCache).forEach(([uid, u]) => {
+            Object.entries(u.transactions || {}).forEach(([id, t]) => {
+                if (t && (t.type === 'Deposit' || t.type === 'AdminDebit')) out.push({ uid, username: u.username || 'N/A', id, ...t });
+            });
+        });
+        return out.sort((a, b) => txTime(b) - txTime(a));
+    }
+    const depKind = (t) => t.type === 'AdminDebit' ? 'removed' : (t.source === 'admin' ? 'admin' : 'gateway');
+    const depLabel = { gateway: 'Gateway', admin: 'Admin Add', removed: 'Removed' };
+
+    function renderDeposits() {
+        const box = document.getElementById('dep-list');
+        if (!box) return;
+        const all = collectDeposits();
+        const ins = all.filter(t => t.type === 'Deposit');
+        const outs = all.filter(t => t.type === 'AdminDebit');
+        document.getElementById('dep-total').innerText = all.length;
+        document.getElementById('dep-in').innerText = money(ins.reduce((t, x) => t + (Number(x.amount) || 0), 0));
+        document.getElementById('dep-out').innerText = money(outs.reduce((t, x) => t + (Number(x.amount) || 0), 0));
+        document.getElementById('dep-today').innerText = all.filter(t => isToday(txTime(t))).length;
+        document.querySelectorAll('#dep-chips .tx-chip').forEach(c => c.classList.toggle('active', c.dataset.f === depFilter));
+
+        const list = all.filter(t => depFilter === 'ALL' || depKind(t) === depFilter);
+        if (!list.length) {
+            box.innerHTML = `<div class="tx-empty">${all.length ? 'Is filter me koi entry nahi' : 'Abhi tak koi deposit history nahi hai'}</div>`;
+            return;
+        }
+        box.innerHTML = list.slice(0, 300).map(t => {
+            const kind = depKind(t);
+            const isOut = t.type === 'AdminDebit';
+            return `
+            <div class="tx-item">
+                <div class="tx-accent ${isOut ? 'out' : 'in'}"></div>
+                <div>
+                    <div class="tx-main-t">@${escA(t.username)}</div>
+                    <div class="tx-main-s">
+                        <span class="tx-kind ${kind}">${depLabel[kind]}</span>
+                        <span><i class="fas fa-comment-alt"></i>${escA(t.description || '')}</span>
+                        <span><i class="fas fa-calendar"></i>${escA(t.date || fmtTime(txTime(t)))}</span>
+                    </div>
+                </div>
+                <div class="tx-amt ${isOut ? 'out' : 'in'}">${isOut ? '−' : '+'}${money(t.amount)}</div>
+            </div>`;
+        }).join('');
+    }
+
+    window.setDepFilter = (f) => { depFilter = f; renderDeposits(); };
+    window.copyTxKey = (btn) => {
+        navigator.clipboard.writeText(btn.dataset.k)
+            .then(() => showToast('Key copied'))
+            .catch(() => showToast('Copy failed', 'error'));
+    };
+    document.getElementById('ord-search').addEventListener('input', (e) => { ordSearch = e.target.value; renderOrders(); });
+    document.getElementById('ord-product').addEventListener('change', renderOrders);
+
+    /* ===== MAINTENANCE MODE ===== */
+    function renderMaintenance(syncGlobalInputs) {
+        const on = !!adminSiteMaint.enabled;
+        const pill = document.getElementById('mt-status-pill');
+        if (pill) {
+            pill.className = 'mt-pill ' + (on ? 'down' : 'live');
+            pill.innerHTML = on ? '<span></span><b>SITE DOWN</b>' : '<span></span><b>LIVE</b>';
+        }
+        if (syncGlobalInputs) {
+            document.getElementById('mt-site-on').checked = on;
+            document.getElementById('mt-site-msg').value = adminSiteMaint.message || '';
+        }
+        const box = document.getElementById('mt-product-list');
+        if (!box) return;
+        const keys = Object.keys(adminProductsCache);
+        if (!keys.length) { box.innerHTML = '<div class="ks-none">Pehle Add Product se product banao</div>'; return; }
+        box.innerHTML = keys.map(k => {
+            const m = !!adminProductMaint[k];
+            return `<div class="ks-row">
+                <div>
+                    <div class="ks-row-name">${escA(adminProductsCache[k].name)}</div>
+                    <div class="ks-row-plan">${m ? 'Buy: Maintenance · Download: hidden' : 'Live on Buy Keys'}</div>
+                </div>
+                <div class="ks-row-right">
+                    <span class="ks-badge ${m ? 'empty' : 'ok'}">${m ? 'Maintenance' : 'Live'}</span>
+                    <label class="ap-switch"><input type="checkbox" ${m ? 'checked' : ''} onchange="toggleProductMaint('${escA(k)}', this.checked)"><span class="ap-slider"></span></label>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    window.toggleProductMaint = async (key, on) => {
+        try {
+            if (on) await set(ref(db, `product_maintenance/${key}`), true);
+            else await remove(ref(db, `product_maintenance/${key}`));
+            showToast(on ? 'Product maintenance me daal diya' : 'Product live kar diya');
+        } catch (e) { showToast('Update failed!', 'error'); renderMaintenance(false); }
+    };
+
+    document.getElementById('btn-save-maint').onclick = async () => {
+        const enabled = document.getElementById('mt-site-on').checked;
+        const message = document.getElementById('mt-site-msg').value.trim();
+        try {
+            await set(ref(db, 'site_settings/maintenance'), { enabled, message, updatedAt: Date.now() });
+            showToast(enabled ? 'Site maintenance ON ho gaya' : 'Site live ho gayi');
+        } catch (e) { showToast('Save failed!', 'error'); }
+    };
+
+    /* ===== KEYS STOCK (real keys that resellers buy) ===== */
+    function refreshStockSelects() {
+        const ps = document.getElementById('ks-product');
+        const pl = document.getElementById('ks-plan');
+        if (!ps || !pl) return;
+        const prevP = ps.value, prevPl = pl.value;
+        const keys = Object.keys(adminProductsCache);
+        ps.innerHTML = keys.length
+            ? keys.map(k => `<option value="${escA(k)}">${escA(adminProductsCache[k].name)}</option>`).join('')
+            : '<option value="">No products</option>';
+        if (keys.includes(prevP)) ps.value = prevP;
+        const plans = (adminProductsCache[ps.value] || { plans: [] }).plans;
+        pl.innerHTML = plans.map(p => `<option value="${escA(p.pk)}">${escA(p.days)} - ₹${p.price}</option>`).join('');
+        if (plans.some(p => p.pk === prevPl)) pl.value = prevPl;
+    }
+    document.getElementById('ks-product').addEventListener('change', refreshStockSelects);
+
+    function renderStockList() {
+        const box = document.getElementById('ks-stock-list');
+        if (!box) return;
+        const rows = [];
+        let total = 0;
+        Object.keys(adminProductsCache).forEach(k => {
+            adminProductsCache[k].plans.forEach(p => {
+                const cnt = Object.keys((adminStock[k] || {})[p.pk] || {}).length;
+                total += cnt;
+                rows.push(`<div class="ks-row">
+                    <div>
+                        <div class="ks-row-name">${escA(adminProductsCache[k].name)}</div>
+                        <div class="ks-row-plan">${escA(p.days)}</div>
+                    </div>
+                    <div class="ks-row-right">
+                        <span class="ks-badge ${cnt > 0 ? 'ok' : 'empty'}">${cnt > 0 ? cnt + ' in stock' : 'Empty'}</span>
+                        <button class="ks-clear" onclick="clearStock('${escA(k)}','${escA(p.pk)}')"><i class="fas fa-trash"></i> Clear</button>
+                    </div>
+                </div>`);
+            });
+        });
+        document.getElementById('ks-total').innerText = total;
+        box.innerHTML = rows.length ? rows.join('') : '<div class="ks-none">Pehle Add Product se product banao</div>';
+    }
+
+    function updateKeysLiveCount() {
+        const n = [...new Set(document.getElementById('ks-keys').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean))].length;
+        document.getElementById('ks-count-live').innerText = n + (n === 1 ? ' key' : ' keys');
+    }
+    document.getElementById('ks-keys').addEventListener('input', updateKeysLiveCount);
+
+    document.getElementById('btn-add-stock').onclick = async () => {
+        const pk = document.getElementById('ks-product').value;
+        const plan = document.getElementById('ks-plan').value;
+        const box = document.getElementById('ks-keys');
+        const lines = [...new Set(box.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean))];
+        if (!pk || !plan) return showToast('Pehle product aur plan select karo', 'error');
+        if (!lines.length) return showToast('Keys paste karo', 'error');
+        const existing = Object.values((adminStock[pk] || {})[plan] || {});
+        const fresh = lines.filter(k => !existing.includes(k));
+        if (!fresh.length) return showToast('Ye keys already stock me hain', 'error');
+        try {
+            for (const k of fresh) await push(ref(db, `key_stock/${pk}/${plan}`), k);
+            box.value = '';
+            showToast(`${fresh.length} keys stock me add ho gayi${fresh.length < lines.length ? ` (${lines.length - fresh.length} duplicate skip)` : ''}`);
+        } catch (e) { showToast('Stock add failed!', 'error'); }
+    };
+
+    window.clearStock = async (pk, plan) => {
+        if (!confirm('Is plan ka saara stock delete ho jayega. Pakka?')) return;
+        try { await remove(ref(db, `key_stock/${pk}/${plan}`)); showToast('Stock cleared!'); }
+        catch (e) { showToast('Clear failed!', 'error'); }
+    };
+
+    function productEditCardHTML(k, p) {
+        return `<div class="edit-card" data-key="${escA(k)}">
+            <div class="ec-head">
+                <img class="ec-thumb" src="${escA(p.imageUrl)}" onerror="this.style.visibility='hidden'" alt="">
+                <div class="ec-title">${escA(p.name)}</div>
+            </div>
+            <label class="fl">Product Name</label>
+            <input class="ec-input ec-name" value="${escA(p.name)}">
+            <label class="fl">Photo Link (ya file upload)</label>
+            <input class="ec-input ec-img" value="${escA(p.imageUrl.startsWith('data:') ? '' : p.imageUrl)}" placeholder="${p.imageUrl.startsWith('data:') ? 'Photo already uploaded' : 'https://...'}">
+            <input type="file" accept="image/*" class="ec-file file-input">
+            <label class="fl">Categories</label>
+            <div class="tag-box">${tagBoxHTML(p.tags)}</div>
+            <label class="fl">Download Link (optional)</label>
+            <input class="ec-input ec-dl" value="${escA(p.downloadUrl)}" placeholder="https://...">
+            <label class="fl">Default PID (jis plan ka PID khali ho uske liye, optional)</label>
+            <input class="ec-input ec-pid" value="${escA(p.supplierPid || '')}" placeholder="Supplier table wala PID">
+            <label class="fl">Game</label>
+            <input class="ec-input ec-game" value="${escA(p.game || '')}" placeholder="FREEFIRE / CARROM POOL / 8 BALL POOL">
+            <label class="fl">Features (har line me ek)</label>
+            <textarea class="ec-input ec-feat" rows="4">${escA(p.features || '')}</textarea>
+            <label class="fl">Video / Feedback link</label>
+            <input class="ec-input ec-video" value="${escA(p.videoUrl || '')}" placeholder="https://...">
+            <label class="fl">Badge</label>
+            <select class="ec-input ec-badge">${['', 'NEW', 'HOT', 'BEST SELLER'].map(v => `<option value="${v}" ${p.badge === v ? 'selected' : ''}>${v || 'Koi nahi'}</option>`).join('')}</select>
+            <label class="fl">Plans</label>
+            <div class="plan-head"><span>Duration</span><span>User ₹</span><span>Reseller ₹</span><span>PID</span><span></span></div>
+            <div class="plan-box">${planRowsHTML(p.plans)}</div>
+            <button type="button" class="pl-add" onclick="addPlanRow(this)"><i class="fas fa-plus"></i> Add Plan</button>
+            <div class="ec-actions">
+                <button class="btn-save-sm" onclick="saveEditCard(this)"><i class="fas fa-save"></i> Save Product</button>
+                <button class="btn-del-sm" onclick="deleteProductAll(this)"><i class="fas fa-trash"></i> Delete</button>
+            </div>
+        </div>`;
+    }
+
+    function renderAdminProducts() {
+        const box = document.getElementById('edit-product-list');
+        const keys = Object.keys(adminProductsCache);
+        document.getElementById('edit-count').innerText = keys.length;
+        if (!keys.length) { box.innerHTML = '<div class="empty-note">No products yet</div>'; return; }
+        box.innerHTML = keys.map(k => productEditCardHTML(k, adminProductsCache[k])).join('');
+    }
+
+    document.getElementById('edit-search').addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('#edit-product-list .edit-card').forEach(card => {
+            const name = (card.querySelector('.ec-name')?.value || card.querySelector('.ec-title')?.innerText || '').toLowerCase();
+            card.style.display = !q || name.includes(q) ? '' : 'none';
+        });
+    });
+
+    document.getElementById('edit-product-list').addEventListener('change', async (e) => {
+        if (!e.target.classList.contains('ec-file')) return;
+        const card = e.target.closest('.edit-card');
+        const file = e.target.files[0]; if (!file) return;
+        try {
+            pendingImg[card.dataset.key] = await compressImage(file);
+            card.querySelector('.ec-thumb').src = pendingImg[card.dataset.key];
+            card.querySelector('.ec-thumb').style.visibility = 'visible';
+            showToast("Photo ready, Save karo");
+        } catch (err) { showToast("Photo load nahi hui", "error"); }
+    });
+
+    window.addPlanRow = (btn) => {
+        btn.closest('.edit-card').querySelector('.plan-box').insertAdjacentHTML('beforeend', planRowsHTML([{ days: '', price: '' }]));
+    };
+
+    window.saveEditCard = async (btn) => {
+        const card = btn.closest('.edit-card');
+        const oldKey = card.dataset.key;
+        const cache = adminProductsCache[oldKey] || {};
+        const name = card.querySelector('.ec-name').value.trim();
+        const urlVal = card.querySelector('.ec-img').value.trim();
+        const downloadUrl = card.querySelector('.ec-dl').value.trim();
+        const supplierPid = card.querySelector('.ec-pid').value.trim();
+        const game = card.querySelector('.ec-game').value.trim();
+        const features = card.querySelector('.ec-feat').value.trim();
+        const videoUrl = card.querySelector('.ec-video').value.trim();
+        const badge = card.querySelector('.ec-badge').value;
+        const tags = readTagBox(card.querySelector('.tag-box'));
+        const plans = readPlans(card.querySelector('.plan-box'));
+
+        if (!name) return showToast("Product name blank nahi ho sakta!", "error");
+        if (!plans.length || plans.some(p => !p.days || isNaN(p.price) || isNaN(p.rprice))) return showToast("Har plan me duration aur price bharo", "error");
+        if (hasDupDays(plans)) return showToast("Do duration ka naam same nahi ho sakta", "error");
+        const newKey = pSlug(name);
+        if (newKey !== oldKey && adminProductsCache[newKey]) return showToast("Is naam ka product already hai", "error");
+
+        const imageUrl = pendingImg[oldKey] || urlVal || cache.imageUrl || '';
+        showSpeedLoader("SAVING...");
+        try {
+            await saveProductTo(oldKey, { name, tags, imageUrl, downloadUrl, supplierPid, game, features, videoUrl, badge, plans });
+            delete pendingImg[oldKey];
+            showToast("Product updated!");
+        } catch (e) {
+            showToast("Save failed!", "error");
+        } finally {
+            hideSpeedLoader();
+        }
+    };
+
+    window.deleteProductAll = async (btn) => {
+        const key = btn.closest('.edit-card').dataset.key;
+        if (!confirm("Ye product aur uske saare plans delete ho jayenge. Pakka?")) return;
+        try {
+            await remove(ref(db, `store_management/${key}`));
+            await remove(ref(db, `store_products/${key}`));
+            await remove(ref(db, `key_stock/${key}`));
+            await remove(ref(db, `product_maintenance/${key}`));
+            showToast("Product deleted!");
+        } catch (e) { showToast("Delete failed!", "error"); }
+    };
+
+    window.injectBalance = async (uid) => {
+        const input = document.getElementById(`amt-${uid}`);
+        const amt = parseFloat(input.value);
+        if (isNaN(amt) || amt <= 0) return showToast("Enter a valid balance amount!", "error");
+        try {
+            const r = await runTransaction(ref(db, `users/${uid}/balance`), (cur) => Math.round(((Number(cur) || 0) + amt) * 100) / 100);
+            if (!r.committed) throw new Error("not committed");
+            await push(ref(db, `users/${uid}/transactions`), {
+                type: "Deposit", source: "admin", amount: amt,
+                description: "Admin ne balance add kiya", date: new Date().toLocaleString(), ts: Date.now()
+            });
+            input.value = "";
+            showToast(`₹${amt} add ho gaya`);
+        } catch (e) { showToast("Balance insertion failed", "error"); }
+    };
+
+    window.removeBalance = async (uid) => {
+        const input = document.getElementById(`amt-${uid}`);
+        const amt = parseFloat(input.value);
+        if (isNaN(amt) || amt <= 0) return showToast("Enter a valid balance amount!", "error");
+        try {
+            const r = await runTransaction(ref(db, `users/${uid}/balance`), (cur) => {
+                const c = Number(cur) || 0;
+                if (c < amt) return; // abort: not enough balance
+                return Math.round((c - amt) * 100) / 100;
+            });
+            if (!r.committed) return showToast("Itna balance nahi hai remove karne ke liye", "error");
+            await push(ref(db, `users/${uid}/transactions`), {
+                type: "AdminDebit", source: "admin", amount: amt,
+                description: "Admin ne balance remove kiya", date: new Date().toLocaleString(), ts: Date.now()
+            });
+            input.value = "";
+            showToast(`₹${amt} remove ho gaya`);
+        } catch (e) { showToast("Balance removal failed", "error"); }
+    };
+
+    window.toggleUserStatus = async (uid, currentStatus) => {
+        const nextStatus = currentStatus === "ON" ? "OFF" : "ON";
+        try {
+            await update(ref(db, `users/${uid}`), { status: nextStatus });
+            showToast(`Reseller Panel turned ${nextStatus}!`);
+        } catch(e) {
+            showToast("Failed to update status", "error");
+        }
+    };
+
+    window.toggleBanUser = async (uid, statusNow) => {
+        try { await update(ref(db, `users/${uid}`), { banned: !statusNow }); showToast(`Status updated!`); } catch(e) { }
+    };
+
+    window.toggleResellerRole = async (uid, currentlyReseller) => {
+        const nextRole = currentlyReseller ? "User" : "Reseller";
+        try {
+            await update(ref(db, `users/${uid}`), { role: nextRole });
+            showToast(nextRole === "Reseller" ? "Reseller bana diya" : "Reseller remove ho gaya, ab User hai");
+        } catch(e) { showToast("Role update failed", "error"); }
+    };
+
+    window.deleteResellerUser = async (uid, name) => {
+        if(!confirm(`Delete @${name.toUpperCase()} permanently?`)) return;
+        try { await remove(ref(db, `users/${uid}`)); showToast("Reseller account wiped out."); } catch(e) { }
+    };
+
+
+/* ===== RAINBOW ADMIN ADDON ===== */
+const E=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let U={},P={},M={},B={};
+const G=i=>document.getElementById(i);window.G=G;
+window.rbSave=async(p,d)=>{try{await set(ref(db,p),d);showToast('Saved');}catch(e){showToast('Failed','error');}};
+window.rbUpd=async(p,d)=>{try{await update(ref(db,p),d);showToast('Done');}catch(e){showToast('Failed','error');}};
+onValue(ref(db,'users'),s=>{U=s.val()||{};rbUsers();});
+onValue(ref(db,'store_products'),s=>{P=s.val()||{};rbPids();});
+onValue(ref(db,'store_management'),s=>{M=s.val()||{};rbPids();});
+onValue(ref(db,'telegram_bots'),s=>{B=s.val()||{};rbBots();});
+onValue(ref(db,'site_settings/premium'),s=>{const d=s.val()||{};G('pr-min').value=d.resellerMin??10;G('pr-bot').value=d.botPrice??10;G('pr-days').value=d.botDays??30;});
+onValue(ref(db,'site_settings/telegram'),s=>{const d=s.val()||{};G('tg-token').value=d.token||'';G('tg-chat').value=d.chatId||'';G('tg-chan').value=d.channel||'';G('tg-sup').value=d.support||'';});
+window.rbUsers=()=>{const q=(G('u-q').value||'').toLowerCase();G('u-list').innerHTML=Object.entries(U).filter(([k,v])=>!q||String(v.username||'').toLowerCase().includes(q)).slice(0,100).map(([k,v])=>`<div class="rb-row"><img src="${E(v.dp||'')}" onerror="this.style.display='none'" style="width:34px;height:34px;border-radius:50%"><b>@${E(v.username)} <small>${E(v.role||'User')} • ₹${Number(v.balance||0).toFixed(2)}</small></b><button class="btn rb-sm" onclick="injectBalance('${k}')">+₹</button><button class="btn rb-sm" onclick="removeBalance('${k}')">-₹</button><button class="btn rb-sm" onclick="toggleResellerRole('${k}',${v.role==='Reseller'})">Role</button><button class="btn rb-sm" onclick="toggleBanUser('${k}',${!!v.banned})">Ban</button><button class="btn rb-sm" onclick="rbDp('${k}')">DP</button><button class="btn rb-sm" onclick="rbApi('${k}')">API</button></div>`).join('');};
+window.rbDp=k=>{const u=prompt('DP image URL (khali = hata do):');if(u!==null)rbUpd('users/'+k,{dp:u.trim()});};
+window.rbPids=()=>{
+ const keys=Object.keys(M||{});
+ keys.forEach(k=>Object.keys(M[k]||{}).forEach(pk=>{ if(typeof M[k][pk]!=='object'||M[k][pk]===null){ remove(ref(db,'store_management/'+k+'/'+pk)).catch(()=>{}); } }));
+ G('p-list').innerHTML=keys.map(k=>{const pm=(P&&P[k])||{};const plans=M[k]||{};
+  const rows=Object.keys(plans).filter(pk=>plans[pk]&&typeof plans[pk]==='object').map(pk=>{const pl=plans[pk];return `<div class="rb-row"><span style="flex:1">${E(pl.daysPlan||pk)} <small>₹${E(pl.priceRate)}</small></span><input class="pid-in" data-k="${E(k)}" data-pk="${E(pk)}" value="${E(pl.supplierPid||'')}" placeholder="PID" style="max-width:150px;margin:0"></div>`;}).join('');
+  return `<div class="glass" style="padding:12px;margin:10px 0"><b>${E(pm.name||k)}</b>${rows||'<p>Is product me plan nahi</p>'}<div class="rb-row"><input id="pidall-${E(k)}" placeholder="Sab duration me ek hi PID" style="margin:0"><button class="btn rb-sm" onclick="rbPidFill('${E(k)}')">Sab me lagao</button></div><button class="btn rb-sm" onclick="rbPidSave('${E(k)}')">Save PIDs</button></div>`;}).join('')||'<p>Koi product nahi</p>';
+};
+window.rbPidFill=k=>{const v=G('pidall-'+k).value.trim();document.querySelectorAll('.pid-in[data-k="'+k+'"]').forEach(i=>i.value=v);};
+window.rbPidSave=async k=>{const u={};document.querySelectorAll('.pid-in[data-k="'+k+'"]').forEach(i=>{u[i.dataset.pk+'/supplierPid']=i.value.trim();});try{await update(ref(db,'store_management/'+k),u);showToast('PID save ho gaya');}catch(e){showToast('Save nahi hua','error');}};
+window.rbBots=()=>{G('b-list').innerHTML=Object.entries(B).map(([k,v])=>`<div class="rb-row"><b>@${E(v.botUser)} <small>${E(v.shop)} • ${E(v.user)} • ${E(v.status)}</small></b><button class="btn rb-sm" onclick="rbUpd('telegram_bots/${k}',{status:'active'})">Approve</button><button class="btn rb-sm" onclick="rbUpd('telegram_bots/${k}',{status:'stopped'})">Stop</button></div>`).join('')||'<p>Koi bot request nahi</p>';};
+window.rbBackup=()=>{onValue(ref(db,'/'),s=>{const d=s.val()||{};delete d.auth;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='backup-'+Date.now()+'.json';a.click();},{onlyOnce:true});};
+</script>
+<script>document.addEventListener('click',e=>{const d=document.createElement('div');d.className='rb-rip';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';d.style.background='radial-gradient(circle,hsl('+Math.random()*360+' 100% 60%),transparent 70%)';document.body.appendChild(d);setTimeout(()=>d.remove(),700)},true)
+/* ===== DEMON ADMIN v2 ===== */
+let GR={};
+onValue(ref(db,'site_settings/top5'),s=>{const v=s.val()||[];for(let i=1;i<=5;i++){const x=v[i-1]||{};G('t5u'+i).value=x.username||'';G('t5k'+i).value=x.keys||'';}});
+window.t5Save=()=>{const l=[];for(let i=1;i<=5;i++){const n=G('t5u'+i).value.trim();if(n)l.push({username:n,keys:+G('t5k'+i).value||0,role:'RESELLER'});}rbSave('site_settings/top5',l.length?l:null);};
+onValue(ref(db,'site_settings/gpay'),s=>{const d=s.val()||{};G('gs-upi').value=d.upi||'';G('gs-name').value=d.name||'';G('gs-min').value=d.min??10;G('gs-max').value=d.max??50000;});
+onValue(ref(db,'site_settings/reseller_api'),s=>{const d=s.val()||{};G('ra-ep').value=d.endpoint||'';G('ra-note').value=d.guide||'';});
+onValue(ref(db,'gpay_requests'),s=>{GR=s.val()||{};G('gr-list').innerHTML=Object.entries(GR).sort((a,b)=>b[1].at-a[1].at).map(([k,v])=>`<div class="rb-row"><b>@${E(v.username)} <small>₹${v.amount} • UTR ${E(v.utr)} • ${E(v.status)}</small></b>${v.status==='pending'?`<button class="btn rb-sm" onclick="grOk('${k}')">Approve</button><button class="btn rb-sm" onclick="rbUpd('gpay_requests/${k}',{status:'rejected'})">Reject</button>`:''}</div>`).join('')||'<p>Koi request nahi</p>';});
+window.grOk=async k=>{const r=GR[k];if(!r||r.status!=='pending')return;if(!confirm('₹'+r.amount+' @'+r.username+' ko add karein? UTR: '+r.utr))return;try{await update(ref(db,'gpay_requests/'+k),{status:'approved'});await runTransaction(ref(db,`users/${r.uid}/balance`),b=>Math.round(((Number(b)||0)+Number(r.amount))*100)/100);await push(ref(db,`users/${r.uid}/transactions`),{type:'Deposit',amount:Number(r.amount),description:'Google Pay UTR '+r.utr,date:new Date().toLocaleString()});showToast('Balance add ho gaya');}catch(e){showToast('Failed','error');}};
+window.rbApi=k=>{const key=prompt('API key (khali = auto banao):',U[k]?.apiKey||'');if(key===null)return;const ep=prompt('Endpoint URL (khali = default):',U[k]?.apiEndpoint||'');const kk=key.trim()||'DM'+Array.from(crypto.getRandomValues(new Uint8Array(14)),b=>b.toString(16).padStart(2,'0')).join('');rbUpd('users/'+k,{apiKey:kk,apiEndpoint:(ep||'').trim()});};
+
+/* ===== ADMIN AUTO VERIFY v3 ===== */
+let APS={},APSET={};
+onValue(ref(db,'auto_payment_settings'),s=>{APSET=s.val()||{};});
+onValue(ref(db,'site_settings/security'),s=>{G('sc-pid').checked=!!(s.val()||{}).showPid;});
+onValue(ref(db,'auto_payments'),s=>{APS=s.val()||{};avRender();});
+function avRender(){const rows=Object.entries(APS).filter(([k,r])=>!r.credited&&r.status!=='success'&&r.status!=='expired').sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+G('av-list').innerHTML=rows.map(([k,r])=>`<div class="rb-row"><b>@${E(r.username||r.uid)} <small>₹${Number(r.amount||0).toFixed(2)} • ${E(k)} • ${E(r.status||'pending')}</small></b><button class="btn rb-sm" onclick="avOne('${E(k)}',false)">Verify</button><button class="btn rb-sm" onclick="avOne('${E(k)}',true)">Force Credit</button></div>`).join('')||'<p>Koi pending payment nahi</p>';}
+async function gwVerify(id){const base=String(APSET.apiUrl||'').replace(/\/+$/,'');const r=await fetch(`${base}/api/verify-order.php?api_key=${encodeURIComponent(APSET.apiKey)}&order_id=${encodeURIComponent(id)}`,{cache:'no-store'});return await r.json();}
+async function adminCredit(id,rec,j,by){const c=await runTransaction(ref(db,`auto_payments/${id}/credited`),x=>x?undefined:true);if(!c.committed)return false;
+ try{await runTransaction(ref(db,`users/${rec.uid}/balance`),b=>Math.round(((Number(b)||0)+Number(rec.amount))*100)/100);}catch(e){await set(ref(db,`auto_payments/${id}/credited`),false);throw e;}
+ await update(ref(db,`auto_payments/${id}`),{status:'success',paidAt:Date.now(),reference:(j&&j.data&&j.data.utr)||'',by});
+ await push(ref(db,`users/${rec.uid}/transactions`),{type:'Deposit',amount:Number(rec.amount),description:`Auto Payment Deposit (UPI) - ${id}`,source:'gateway',ts:Date.now(),date:new Date().toLocaleString()});return true;}
+let scanBusy=false;
+window.apScan=async manual=>{if(scanBusy)return;if(!APSET.enabled||!APSET.apiKey||!APSET.apiUrl){if(manual)showToast('Pehle Auto Payment settings save karo','error');return;}scanBusy=true;let n=0;
+ for(const [id,r] of Object.entries(APS)){if(r.credited||r.status==='success'||r.status==='expired'||Date.now()-(r.createdAt||0)>172800000)continue;
+  try{const j=await gwVerify(id);if(j.status==='success'){const pa=Number(j.data&&j.data.amount);if(pa>0&&pa<Number(r.amount)-0.02)continue;if(await adminCredit(id,r,j,'admin-auto'))n++;}else if(j.status==='expired')await update(ref(db,'auto_payments/'+id),{status:'expired'});}catch(e){}}
+ scanBusy=false;if(manual)showToast(n?`✅ ${n} payment verify ho kar balance add hua`:'Koi naya paid payment nahi mila');};
+window.avOne=async(id,force)=>{const r=APS[id];if(!r)return;try{if(force){if(!confirm('Bina gateway check ke ₹'+r.amount+' add karein?'))return;showToast(await adminCredit(id,r,null,'admin-force')?'Credited':'Already credited');return;}
+ const j=await gwVerify(id);if(j.status==='success'){showToast(await adminCredit(id,r,j,'admin-manual')?'✅ Balance add hua':'Already credited');}else showToast('Abhi paid nahi mila ('+(j.status||'pending')+')','error');}catch(e){showToast('Error: '+e.message,'error');}};
+setInterval(()=>apScan(false),20000);setTimeout(()=>apScan(false),5000);
+const grA=window.grOk;window.grOk=async k=>{const r=GR[k];if(!r||r.status!=='pending')return;if(!confirm('₹'+r.amount+' @'+r.username+' ko add karein? UTR: '+r.utr))return;try{const c=await runTransaction(ref(db,'gpay_requests/'+k+'/status'),s=>s==='pending'?'approved':undefined);if(!c.committed)return showToast('Already processed','error');await runTransaction(ref(db,`users/${r.uid}/balance`),b=>Math.round(((Number(b)||0)+Number(r.amount))*100)/100);await push(ref(db,`users/${r.uid}/transactions`),{type:'Deposit',amount:Number(r.amount),description:'Google Pay UTR '+r.utr,date:new Date().toLocaleString()});showToast('Balance add ho gaya');}catch(e){showToast('Failed','error');}};
+</script><script type="module">
+const PAGE="admin";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, set, push, update, remove, get, onValue, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+const db = getDatabase(getApp());
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let logged = 0;
+const dmLog = (msg, where) => { if (logged++ > 20) return; push(ref(db,'error_logs'), { page: PAGE, where: where||'', msg: String(msg).slice(0,400), user: localStorage.getItem('panel_uid')||'', at: Date.now() }).catch(()=>{}); };
+window.dmLog = dmLog;
+addEventListener('error', e => dmLog(e.message, 'line ' + e.lineno));
+addEventListener('unhandledrejection', e => dmLog(e.reason?.message || e.reason, 'promise'));
+
+async function callAI(c, msgs, system) {
+  let url = String(c.url||'').trim().replace(/\/+$/,''), head = {'Content-Type':'application/json'}, body;
+  if (c.type === 'gemini') {
+    url = (url || 'https://generativelanguage.googleapis.com/v1beta') + `/models/${encodeURIComponent(c.model)}:generateContent`;
+    if (c.key) head['x-goog-api-key'] = c.key;
+    body = { systemInstruction:{parts:[{text:system}]}, contents: msgs.map(m => ({role: m.role==='assistant'?'model':'user', parts:[{text:m.content}]})) };
+  } else if (c.type === 'anthropic') {
+    url = url || 'https://api.anthropic.com/v1/messages';
+    Object.assign(head, {'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});
+    if (c.key) head['x-api-key'] = c.key;
+    body = { model:c.model, max_tokens:1500, system, messages:msgs };
+  } else {
+    url = url || 'https://api.openai.com/v1/chat/completions';
+    if (c.key) head.Authorization = 'Bearer ' + c.key;
+    body = { model:c.model, messages:[{role:'system',content:system}, ...msgs] };
+  }
+  const r = await fetch(url, {method:'POST', headers:head, body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(`${r.status}: ${j.error?.message || 'API error'}`);
+  const t = c.type==='gemini' ? j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')
+    : c.type==='anthropic' ? j.content?.map(p=>p.text||'').join('') : j.choices?.[0]?.message?.content;
+  if (!t) throw new Error('Khali jawab aaya — model name / URL check karo');
+  return t;
+}
+function addTab(id, icon, label, html, after) {
+  const m = document.createElement('div'); m.className='sidebar-item'; m.id='menu-'+id;
+  m.innerHTML = `<i class="fas ${icon}"></i> ${label}`; m.onclick = () => window.switchTab(id);
+  $('menu-'+after).after(m);
+  const v = document.createElement('div'); v.className='tab-view-section hidden'; v.id='view-'+id; v.innerHTML=html;
+  $('view-'+(PAGE==='user'?'Support':'Links')).after(v);
+}
+const F = 'width:100%;box-sizing:border-box;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #8886;background:#111a;color:#fff';
+addTab('AiCenter','fa-robot','AI / API Center', `<div class="glass"><h2>AI APIs</h2><p style="font-size:12px;color:#fc6">Dhyan do: yahan daali key user ke browser tak jaati hai. Safe tareeka: Key khali chhodo aur URL me apna proxy (ai-proxy-worker.js) daalo.</p>
+<input id="a-name" placeholder="Naam (jaise: Shop Helper)" style="${F}"><select id="a-type" style="${F}"><option value="openai">OpenAI compatible (OpenAI, Groq, OpenRouter, DeepSeek...)</option><option value="gemini">Google Gemini</option><option value="anthropic">Anthropic Claude</option></select>
+<input id="a-url" placeholder="API URL (khali = official; Groq/OpenRouter ka poora chat/completions URL)" style="${F}"><input id="a-model" placeholder="Model name (provider dashboard se)" style="${F}"><input id="a-key" type="password" autocomplete="off" placeholder="API key" style="${F}">
+<textarea id="a-prompt" rows="3" placeholder="AI ko instructions" style="${F}"></textarea><label><input type="checkbox" id="a-on" checked> Chalu</label><br>
+<button class="btn btn-cyan" id="a-save">Permanent Save</button> <button class="btn" id="a-test">Test</button> <button class="btn" id="a-new">Naya</button><div id="a-list"></div></div>`, 'Links');
+addTab('Design','fa-paint-brush','Buttons / Names / Links', `<div class="glass"><h2>User panel customise</h2><label>Button color <input type="color" id="u-color" value="#8b3dff"></label> <label><input type="checkbox" id="u-usecolor"> Ye color lagao</label>
+<input id="u-ai" placeholder="AI Center ka naam" style="${F}"><textarea id="u-menus" rows="3" placeholder="Menu naam badlo, ek line me ek:&#10;BuyKeys=Shop&#10;AddFunds=My Balance Add" style="${F}"></textarea>
+<textarea id="u-links" rows="3" placeholder="Naye link button:&#10;Update Channel|https://t.me/..." style="${F}"></textarea><button class="btn btn-cyan" id="u-save">Save</button></div>
+<div class="glass"><h2>Reseller price setup</h2><select id="r-prod" style="${F}"></select><input id="r-off" type="number" min="0" max="90" placeholder="User price se kitna % kam" style="${F}"><button class="btn btn-cyan" id="r-apply">Reseller price lagao</button></div>`, 'AiCenter');
+addTab('Logs','fa-bug','Error Logs Board', `<div class="glass"><h2>Error logs</h2><button class="btn" id="l-clear">Sab saaf karo</button><div id="l-list"></div></div>
+<div class="glass"><h2>Telegram channel par bhejo</h2><p style="font-size:12px">Admin panel khula ho tab naye errors jayenge. Bot ko channel me admin banao.</p><input id="l-token" type="password" placeholder="Bot token" style="${F}"><input id="l-chat" placeholder="Channel ID (-100...)" style="${F}"><button class="btn btn-cyan" id="l-save">Save</button></div>`, 'Design');
+const val = id => $(id).value.trim(), ok = m => window.showToast(m), bad = e => window.showToast(esc(e.message||e), 'error');
+let P = {}, cur = null, shop = {}, fw = {};
+const form = () => ({ name:val('a-name'), type:val('a-type'), url:val('a-url'), model:val('a-model'), key:val('a-key'), prompt:val('a-prompt'), enabled:$('a-on').checked });
+const fill = (k, v={}) => { cur=k; ['name','url','model','key','prompt'].forEach(f=>$('a-'+f).value=v[f]||''); $('a-type').value=v.type||'openai'; $('a-on').checked=v.enabled!==false; };
+$('a-new').onclick = () => fill(null);
+$('a-save').onclick = async () => { const d=form(); if(!d.name||!d.model) return bad('Naam aur model daalo'); try { if(cur) await set(ref(db,'ai_providers/'+cur), d); else cur=(await push(ref(db,'ai_providers'), d)).key; ok('Permanent save ho gaya'); } catch(e){ bad(e); } };
+$('a-test').onclick = async () => { ok('Test ho raha hai...'); try { const t=await callAI(form(), [{role:'user',content:'Say OK'}], 'Reply briefly.'); ok('API chal rahi hai: '+esc(t.slice(0,60))); } catch(e){ bad(e); dmLog(e.message,'AI test'); } };
+$('a-list').onclick = async e => { const {edit, del} = e.target.dataset; if (edit) fill(edit, P[edit]); if (del && confirm('Delete karein?')) { await remove(ref(db,'ai_providers/'+del)); fill(null); } };
+$('u-save').onclick = () => set(ref(db,'ui_settings'), { color: $('u-usecolor').checked ? val('u-color') : '', aiName:val('u-ai'), menus:val('u-menus'), links:val('u-links') }).then(()=>ok('Save ho gaya')).catch(bad);
+$('r-apply').onclick = async () => {
+  const off=parseFloat(val('r-off')), only=val('r-prod'); if (!(off>=0 && off<=90)) return bad('0 se 90 ke beech % daalo');
+  if (!confirm(`Reseller price = user price se ${off}% kam. Purane reseller price badal jayenge. Lagayein?`)) return;
+  const up={}; Object.entries(shop).filter(([k])=>!only||k===only).forEach(([k,pl])=>Object.entries(pl).forEach(([pk,p])=>up[`${k}/${pk}/resellerPrice`]=Math.round(p.priceRate*(100-off))/100));
+  try { await update(ref(db,'store_management'), up); ok(Object.keys(up).length+' plan update hue'); } catch(e){ bad(e); }
+};
+$('l-clear').onclick = () => confirm('Saare logs delete?') && remove(ref(db,'error_logs')).catch(bad);
+$('l-save').onclick = () => set(ref(db,'admin_private/log_forward'), {token:val('l-token'), chat:val('l-chat')}).then(()=>ok('Save ho gaya')).catch(bad);
+let started = false;
+getAuth(getApp()).onAuthStateChanged(user => {
+  if (!user || started) return; started = true;
+  const fail = e => bad('Firebase rules: ' + e.message);
+  onValue(ref(db,'ai_providers'), s => { P=s.val()||{}; $('a-list').innerHTML=Object.entries(P).map(([k,v])=>`<div style="${F}"><b>${esc(v.name)}</b> (${esc(v.model)}) ${v.enabled?'🟢':'🔴'} <button class="btn" data-edit="${esc(k)}">Edit</button> <button class="btn" data-del="${esc(k)}">Delete</button></div>`).join(''); }, fail);
+  onValue(ref(db,'store_management'), s => { shop=s.val()||{}; $('r-prod').innerHTML='<option value="">Saare products</option>'+Object.entries(shop).map(([k,v])=>`<option value="${esc(k)}">${esc(Object.values(v)[0]?.productName||k)}</option>`).join(''); }, fail);
+  onValue(ref(db,'ui_settings'), s => { const u=s.val()||{}; $('u-usecolor').checked=!!u.color; if(u.color)$('u-color').value=u.color; $('u-ai').value=u.aiName||''; $('u-menus').value=u.menus||''; $('u-links').value=u.links||''; }, fail);
+  get(ref(db,'admin_private/log_forward')).then(s => { fw=s.val()||{}; $('l-token').value=fw.token||''; $('l-chat').value=fw.chat||''; }).catch(fail);
+  onValue(ref(db,'admin_private/log_forward'), s => fw=s.val()||{}, fail);
+  onValue(query(ref(db,'error_logs'), limitToLast(100)), s => { $('l-list').innerHTML=Object.values(s.val()||{}).reverse().map(l=>`<div style="${F};word-break:break-word"><b>${esc(l.page)}</b> ${new Date(l.at).toLocaleString()}<br>${esc(l.msg)}<br><small>${esc(l.where)} ${esc(l.user)}</small></div>`).join('')||'Koi error nahi'; }, fail);
+  const since = Date.now();
+  onChildAdded(query(ref(db,'error_logs'), limitToLast(1)), s => { const l=s.val(); if (l.at<since || !fw.token || !fw.chat) return;
+    fetch(`https://api.telegram.org/bot${fw.token}/sendMessage`, {method:'POST', body:new URLSearchParams({chat_id:fw.chat, text:`Error (${l.page}) ${l.where}\n${l.msg}`})}).catch(()=>{}); });
+});
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getDatabase, ref, onValue, update, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+const $ = id => document.getElementById(id), db = getDatabase(getApp());
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m = document.createElement('div'); m.className = 'sidebar-item'; m.id = 'menu-ApiUsers'; m.innerHTML = '<i class="fas fa-user-lock"></i> API On/Off & Password'; m.onclick = () => window.switchTab('ApiUsers'); $('menu-Links').after(m);
+const v = document.createElement('div'); v.className = 'tab-view-section hidden'; v.id = 'view-ApiUsers'; v.innerHTML = '<div class="glass"><h2>Users ki API aur password</h2><input id="au-q" placeholder="Username search"><div id="au-list"></div></div>'; $('view-Links').after(v);
+let U = {}, on = false;
+const draw = () => { const q = $('au-q').value.toLowerCase(); $('au-list').innerHTML = Object.entries(U).filter(([, u]) => String(u.username || '').toLowerCase().includes(q)).slice(0, 100).map(([k, u]) => `<div style="padding:10px 0;border-bottom:1px solid #8884"><b>@${esc(u.username)}</b> ${esc(u.role || 'User')} <button class="btn" data-api="${esc(k)}">API ${u.apiDisabled ? 'OFF 🔴' : 'ON 🟢'}</button> <button class="btn" data-pw="${esc(k)}">Naya password</button></div>`).join(''); };
+$('au-q').oninput = draw;
+$('au-list').onclick = async e => {
+  const { api, pw } = e.target.dataset;
+  try {
+    if (api) await update(ref(db, 'users/' + api), { apiDisabled: !U[api].apiDisabled });
+    if (pw) { const p = prompt('Naya password (kam se kam 6). Pehle pakka karo ki yehi asli user hai.'); if (p && p.length >= 6) { await update(ref(db, 'users/' + pw), { password: p }); window.showToast('Password badal gaya'); } }
+  } catch (err) { window.showToast('Save nahi hua', 'error'); }
+};
+onAuthStateChanged(getAuth(getApp()), u => { if (u && !on) { on = true; onValue(ref(db, 'users'), s => { U = s.val() || {}; draw(); }); } });
+
+const w = document.createElement('div'); w.className = 'glass';
+w.innerHTML = '<h2>Website design aur connection</h2><select id="w-theme"><option value="1">Design 1 (pehle wala)</option><option value="2">Design 2 (rainbow)</option></select><input id="w-site" placeholder="https://aapka-app.onrender.com (PHP server ka link)"><button class="btn btn-cyan" id="w-test">URL save karo aur connection check</button><p id="w-res"></p>';
+v.prepend(w); m.innerHTML = '<i class="fas fa-sliders-h"></i> Website, API & Users';
+onValue(ref(db, 'api_site'), s => $('w-site').value = s.val() || '');
+onValue(ref(db, 'ui_theme'), s => $('w-theme').value = s.val() || '1');
+$('w-theme').onchange = () => set(ref(db, 'ui_theme'), $('w-theme').value).then(() => window.showToast('Design save ho gaya')).catch(() => window.showToast('Save nahi hua', 'error'));
+$('w-test').onclick = async () => {
+  const site = $('w-site').value.trim().replace(/\/+$/, ''); try { await set(ref(db, 'api_site'), site); } catch (e) { $('w-res').textContent = '❌ URL save nahi hua'; return; } $('w-res').textContent = 'Check ho raha hai...';
+  try {
+    const idToken = await getAuth(getApp()).currentUser.getIdToken();
+    const j = await window.dmJson(await fetch(site + '/api/admin/test', { method: 'POST', body: JSON.stringify({ idToken }) }));
+    $('w-res').textContent = (j.success ? '✅ ' : '❌ ') + j.message;
+  } catch (e) { $('w-res').textContent = '❌ ' + (e && e.message ? e.message : 'Website tak nahi pahunch paye, URL check karo'); }
+};
+</script>
+<style>
+@keyframes adflow{to{background-position:300% 0}}
+body{background:radial-gradient(circle at 10% 0,#3b0a57,transparent 45%),radial-gradient(circle at 100% 40%,#06394f,transparent 45%),#06040f!important}
+.glass{border:2px solid transparent!important;background:linear-gradient(#120d26,#120d26) padding-box,linear-gradient(90deg,#ff004c,#ff9a00,#22c55e,#00c8ff,#7c3aed,#ff004c) border-box!important;background-size:auto,300%!important;animation:adflow 7s linear infinite}
+.btn{background:linear-gradient(90deg,#ff004c,#7c3aed,#00c8ff,#ff004c)!important;background-size:300%!important;animation:adflow 6s linear infinite;color:#fff!important}
+#ad-find{width:100%;padding:9px;border-radius:10px;border:1px solid #7c3aed;background:#0b0920;color:#fff;margin-bottom:8px}
+#ad-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}#ad-stats div{padding:14px;border-radius:14px;background:linear-gradient(135deg,#4c1d95,#0e7490);color:#fff}#ad-stats b{display:block;font-size:22px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+const find = document.createElement('input'); find.id = 'ad-find'; find.placeholder = '🔍 Menu dhundo (user, api, payment...)';
+const list = document.querySelector('.sidebar-menu-list'); list.prepend(find);
+find.oninput = () => list.querySelectorAll('.sidebar-item').forEach(x => x.style.display = x.textContent.toLowerCase().includes(find.value.toLowerCase()) ? '' : 'none');
+const box = document.createElement('div'); box.id = 'ad-stats'; document.getElementById('view-Dashboard').prepend(box);
+let on = false;
+onAuthStateChanged(getAuth(getApp()), u => { if (!u || on) return; on = true; onValue(ref(getDatabase(getApp()), 'users'), s => {
+  const all = Object.values(s.val() || {});
+  box.innerHTML = [['Total users', all.length], ['Resellers', all.filter(x => x.role === 'Reseller').length], ['Wallet balance', '₹' + all.reduce((t, x) => t + (Number(x.balance) || 0), 0).toFixed(2)], ['API wale users', all.filter(x => x.apiKey && !x.apiDisabled).length]].map(([n, v]) => `<div>${n}<b>${v}</b></div>`).join('');
+}); });
+</script>
+
+<script>
+(function(){
+const SITEF=()=>window.__apiSite||location.origin;
+const g=i=>document.getElementById(i);
+const norm=()=>{let u=g('ra-ep').value.trim().replace(/\/+$/,'');if(u&&!/^https?:\/\//i.test(u))u='https://'+u;return u;};
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const prev=()=>{const u=norm()||SITEF()+'/api/reseller_v1.php';g('ra-prev').textContent='Endpoint: '+u+'\n\ncurl -X POST "'+u+'" \\\n  -d "api_key=YOUR_TOKEN" \\\n  -d "action=buy" \\\n  -d "product_id=PID" \\\n  -d "duration=1 Days" \\\n  -d "quantity=1"';};
+window.raFillSite=()=>{g('ra-ep').value=SITEF()+'/api/reseller_v1.php';prev();};
+window.raTemplate=()=>{g('ra-note').value='Send POST request with: api_key, action, product_id, duration, quantity (1-100).\nBulk success response me keys[], quantity aur total_price milta hai.\nActions: buy, balance, catalog (catalog se product_id aur duration milenge).';};
+const show=(ok,h)=>{const b=g('ra-test');b.style.display='block';b.style.background=ok===true?'rgba(0,255,102,.10)':ok===false?'rgba(255,60,80,.10)':'rgba(0,240,255,.08)';b.style.border='1px solid '+(ok===true?'#00ff66':ok===false?'#ff3c50':'#00f0ff');b.style.color=ok===true?'#7dffb0':ok===false?'#ff9aa6':'#9ff';b.innerHTML=h;};
+window.raTest=async()=>{
+ const u=norm();
+ if(!u)return show(false,'<b>Endpoint URL khali hai.</b>');
+ try{new URL(u);}catch(e){return show(false,'<b>URL galat hai.</b>');}
+ show(null,'Check kar raha hoon...');
+ try{
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),15000);
+  const r=await fetch(u,{method:'GET',signal:c.signal});clearTimeout(t);
+  let body='';try{body=(await r.text()).slice(0,150);}catch(e){}
+  const html=/^\s*<(!doctype|html)/i.test(body);
+  if(r.status===404)return show(false,'<b>\u26A0\uFE0F Website mili, par ye endpoint (404) wahan nahi hai.</b><br>Matlab abhi is path par API bani hi nahi. Pehle server par ye API banani padegi.');
+  if(r.ok&&html)return show(false,'<b>\u26A0\uFE0F Link khul gaya, par jawab API ka nahi, web page ka hai.</b><br>Ye URL asli API nahi lagta.');
+  show(true,'<b>\u2705 Endpoint jawab de raha hai</b> (HTTP '+r.status+').'+(body?'<br><small>'+esc(body)+'</small>':''));
+ }catch(e){
+  try{await fetch(u,{mode:'no-cors'});show(true,'<b>\u2705 Server reachable hai</b>, par browser (CORS) jawab padhne nahi deta.');}
+  catch(e2){show(false,'<b>\u274C Connect nahi hua.</b> URL galat hai ya server band hai.');}
+ }
+};
+window.raSave=()=>{const u=norm();if(u){try{new URL(u);}catch(e){return showToast('URL sahi nahi hai','error');}}
+ g('ra-ep').value=u;rbSave('site_settings/reseller_api',{endpoint:u,guide:g('ra-note').value.trim(),note:g('ra-note').value.trim(),siteUrl:SITEF()});};
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='ra-ep')prev();});
+setInterval(()=>{if(g('ra-ep')&&document.activeElement!==g('ra-ep'))prev();},1500);
+prev();
+})();
+</script>
+<script type="module">
+/* ===== JUNAID ADMIN: Announcements + Channel Join + API site ===== */
+const { getApp } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js');
+const { getAuth, onAuthStateChanged } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js');
+const { getDatabase, ref, onValue, set, push, remove } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js');
+const adb = getDatabase(getApp());
+const $ = id => document.getElementById(id);
+const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = (m, t) => (window.showToast ? window.showToast(m, t) : alert(m));
+const mkTab = (id, icon, label, html, afterMenu, afterView) => {
+  const m = document.createElement('div'); m.className = 'sidebar-item'; m.id = 'menu-' + id; m.innerHTML = '<i class="fas ' + icon + '"></i> ' + label; m.onclick = () => window.switchTab(id);
+  (afterMenu || $('menu-Broadcast')).after(m);
+  const v = document.createElement('div'); v.className = 'tab-view-section hidden rb-sec'; v.id = 'view-' + id; v.innerHTML = html;
+  (afterView || $('view-Broadcast')).after(v);
+  return [m, v];
+};
+
+/* ---- Announcements ---- */
+const [annM, annV] = mkTab('Ann', 'fa-bullhorn', 'Dashboard Announcement',
+  '<div class="glass"><h2><i class="fas fa-bullhorn"></i> Dashboard Announcement</h2>' +
+  '<p style="font-size:12px;color:#9a9ab5">Yahan likha message sabhi users ko login karte hi Dashboard par dikhega. Din poore hote hi apne aap hat jayega.</p>' +
+  '<textarea id="an-t" rows="3" maxlength="500" placeholder="Message likho..."></textarea>' +
+  '<label>Kitne din dikhana hai? (0 = jab tak delete na karo)</label><input id="an-d" type="number" min="0" max="365" value="7">' +
+  '<button class="btn" id="an-add">Post karo</button></div>' +
+  '<div class="glass"><h3>Abhi ke messages</h3><div id="an-list"><p>Koi message nahi</p></div></div>');
+let ANN = {};
+const drawAnn = () => {
+  const now = Date.now();
+  const rows = Object.entries(ANN).map(([id, a]) => ({ id, ...(a || {}) })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  $('an-list').innerHTML = rows.map(a => {
+    const st = !a.expiresAt ? 'Hamesha dikhega' : a.expiresAt > now ? Math.ceil((a.expiresAt - now) / 864e5) + ' din baaki' : 'Expire ho gaya (users ko nahi dikhta)';
+    return '<div class="an-row"><div>' + E(a.text) + '<small>' + E(st) + '</small></div><button class="btn rb-sm" data-del="' + E(a.id) + '">Delete</button></div>';
+  }).join('') || '<p>Koi message nahi</p>';
+};
+onValue(ref(adb, 'site_settings/announcements'), s => { ANN = s.val() || {}; drawAnn(); }, () => {});
+$('an-add').onclick = async () => {
+  const text = $('an-t').value.trim(); const days = Math.max(0, Math.min(365, parseInt($('an-d').value, 10) || 0));
+  if (!text) return toast('Message likho', 'error');
+  try { await push(ref(adb, 'site_settings/announcements'), { text, createdAt: Date.now(), expiresAt: days ? Date.now() + days * 864e5 : 0 }); $('an-t').value = ''; toast('Message post ho gaya'); } catch (e) { toast('Save nahi hua (Firebase rules check karo)', 'error'); }
+};
+$('an-list').onclick = async e => { const id = e.target.dataset && e.target.dataset.del; if (!id || !confirm('Ye message hata dein?')) return; try { await remove(ref(adb, 'site_settings/announcements/' + id)); toast('Hata diya'); } catch (x) { toast('Delete nahi hua', 'error'); } };
+
+/* ---- Channel join ---- */
+mkTab('Fj', 'fa-lock', 'Channel Join (Force)',
+  '<div class="glass"><h2><i class="fas fa-lock"></i> Channel Join Zaroori</h2>' +
+  '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fj-on" style="width:auto;margin:0"> Login ke baad channel join karna zaroori karo (ON)</label>' +
+  '<input id="fj-title" placeholder="Title (jaise: Pehle hamara channel join karo)"><button class="btn" id="fj-save">ON/OFF + Title save</button></div>' +
+  '<div class="glass"><h3>Channels</h3><input id="fj-n" placeholder="Channel ka naam"><input id="fj-u" placeholder="https://t.me/aapka_channel"><button class="btn" id="fj-add">Channel add karo</button><div id="fj-list" style="margin-top:10px"></div>' +
+  '<p style="font-size:11px;color:#9a9ab5">Note: website sirf itna dekh sakti hai ki user ne JOIN button dabaya. Telegram me sach me join kiya ya nahi, ye website verify nahi kar sakti.</p></div>', annM, annV);
+let FJ = {};
+const drawFj = () => {
+  $('fj-on').checked = !!FJ.enabled; if (document.activeElement !== $('fj-title')) $('fj-title').value = FJ.title || '';
+  $('fj-list').innerHTML = Object.entries(FJ.channels || {}).map(([id, c]) => '<div class="an-row"><div><b>' + E(c.name) + '</b><small>' + E(c.url) + '</small></div><button class="btn rb-sm" data-del="' + E(id) + '">Hatao</button></div>').join('') || '<p>Abhi koi channel nahi</p>';
+};
+onValue(ref(adb, 'site_settings/force_join'), s => { FJ = s.val() || {}; drawFj(); }, () => {});
+$('fj-save').onclick = async () => { try { await set(ref(adb, 'site_settings/force_join/enabled'), $('fj-on').checked); await set(ref(adb, 'site_settings/force_join/title'), $('fj-title').value.trim()); toast('Save ho gaya'); } catch (e) { toast('Save nahi hua (Firebase rules check karo)', 'error'); } };
+$('fj-add').onclick = async () => {
+  const name = $('fj-n').value.trim(); let url = $('fj-u').value.trim();
+  if (!name || !url) return toast('Naam aur link dono daalo', 'error');
+  if (!/^https?:\/\//i.test(url)) url = url.startsWith('@') ? 'https://t.me/' + url.slice(1) : 'https://' + url;
+  try { await push(ref(adb, 'site_settings/force_join/channels'), { name, url }); $('fj-n').value = ''; $('fj-u').value = ''; toast('Channel add ho gaya'); } catch (e) { toast('Save nahi hua', 'error'); }
+};
+$('fj-list').onclick = async e => { const id = e.target.dataset && e.target.dataset.del; if (!id) return; try { await remove(ref(adb, 'site_settings/force_join/channels/' + id)); } catch (x) { toast('Delete nahi hua', 'error'); } };
+
+/* ---- API website (server) ka link ---- */
+window.__apiSite = '';
+onValue(ref(adb, 'api_site'), s => { let v = String(s.val() || '').trim().replace(/\/+$/, ''); if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v; window.__apiSite = v; }, () => {});
+
+</script>
+</body>
+</html>
